@@ -231,15 +231,16 @@ function toggleFav(k){favs.has(k)?favs.delete(k):favs.add(k);store.set('favs',[.
 function togglePy(){document.body.classList.toggle('nopy');store.set('py',!document.body.classList.contains('nopy'));render()}
 function toggleTheme(){const d=document.documentElement.dataset.theme==='dark';document.documentElement.dataset.theme=d?'':'dark';store.set('theme',d?'':'dark');render()}
 /* 播放器：音频 base64 分片按需加载，Blob 播放 + 加载反馈 */
-window.AUDIO=window.AUDIO||{};const loadedChunks=new Set(),loadingChunks={};
-function chunkOf(k){return DATA.items.findIndex(i=>i.key===k)%8}
-function loadChunk(n){if(loadedChunks.has(n))return Promise.resolve();
- if(loadingChunks[n])return loadingChunks[n];
- loadingChunks[n]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='audio'+n+'.js';
-  s.onload=()=>{loadedChunks.add(n);delete loadingChunks[n];res()};
-  s.onerror=()=>{delete loadingChunks[n];rej(new Error('load'))};
-  document.head.appendChild(s)});return loadingChunks[n]}
-function prefetch(k){loadChunk(chunkOf(k)).catch(()=>{})}
+window.AUDIO=window.AUDIO||{};const loadingOne={};
+function loadOne(id){if(window.AUDIO[id])return Promise.resolve();
+ if(loadingOne[id])return loadingOne[id];
+ loadingOne[id]=new Promise((res,rej)=>{const s=document.createElement('script');s.src='a/'+id+'.js';
+  s.onload=()=>{delete loadingOne[id];res()};
+  s.onerror=()=>{delete loadingOne[id];rej(new Error('load'))};
+  document.head.appendChild(s)});return loadingOne[id]}
+function prefetch(k){const i=DATA.items.findIndex(x=>x.key===k);
+ [k,DATA.items[(i+1)%DATA.items.length].key,DATA.items[(i-1+DATA.items.length)%DATA.items.length].key]
+ .forEach(x=>loadOne(voice+'_'+x).catch(()=>{}))}
 const au=$('#au');let playKey=null,blobUrl=null,playSeq=0;
 function setMsg(t){const m=$('#pmsg');m.textContent=t||'';m.className=t?'show':''}
 function setPlayIcon(state){const b=$('#playBtn');b.classList.remove('pulse');
@@ -255,7 +256,7 @@ async function playItem(k){const seq=++playSeq;playKey=k;curKey=k;const it=byKey
  updateVoiceBtns();setMsg('');
  const id=voice+'_'+k;
  if(!window.AUDIO[id]){setPlayIcon('loading');setMsg('正在加载朗读…');
-  try{await loadChunk(chunkOf(k))}catch(e){if(seq===playSeq){setPlayIcon('paused');setMsg('朗读加载失败，检查网络后点播放重试')}return}
+  try{await loadOne(id)}catch(e){if(seq===playSeq){setPlayIcon('paused');setMsg('朗读加载失败，检查网络后点播放重试')}return}
   if(seq!==playSeq)return}
  if(!window.AUDIO[id]){setPlayIcon('paused');setMsg('这则暂无朗读');return}
  setMsg('');
