@@ -1,0 +1,21 @@
+{
+  "name": "毛诗随身读",
+  "short_name": "毛诗随身读",
+  "description": "毛泽东诗词与历代古诗文，拼音注释白话与双声朗读",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#2d574a",
+  "background_color": "#e9ebe2",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}

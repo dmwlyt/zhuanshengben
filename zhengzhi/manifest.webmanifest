@@ -1,0 +1,21 @@
+{
+  "name": "江西专升本政治背诵本",
+  "short_name": "政治背诵",
+  "description": "政治主观题背诵、得分点转盘与押题",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#e8762c",
+  "background_color": "#fff8f0",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
