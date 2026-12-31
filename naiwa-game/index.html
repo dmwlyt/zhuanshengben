@@ -46,6 +46,22 @@ html,body{width:100%;height:100%;overflow:hidden;background:#160b12;font-family:
  box-shadow:0 5px 0 rgba(0,0,0,.4);color:#3a1408;font-size:22px;font-weight:900;
  display:flex;align-items:center;justify-content:center}
 #joy.on #joyKnob{background:radial-gradient(circle at 35% 30%,#ffe97a,#f59b23)}
+.joyHint{position:absolute;left:50%;transform:translateX(-50%);z-index:2;color:#ffe9b0;
+ font-size:17px;font-weight:900;letter-spacing:2px;text-shadow:0 2px 0 #000,0 0 8px rgba(0,0,0,.8);pointer-events:none}
+.joyHint.up{top:7px}.joyHint.down{bottom:7px}
+/* 十字键模式(默认):上跳下防,斜方向刷图纵深;设置可切回摇杆 */
+#joy.mode-dpad #joyBase,#joy.mode-dpad #joyKnob,#joy.mode-dpad .joyHint{display:none}
+#joy.mode-joy .dpad{display:none}
+.dpad{position:absolute;inset:0}
+.dBtn{position:absolute;width:34%;height:34%;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ background:rgba(42,18,48,.48);border:3px solid rgba(255,233,176,.55);color:#ffe9b0;
+ font-size:30px;font-weight:900;line-height:1;text-shadow:0 2px 0 #000;box-shadow:0 5px 0 rgba(0,0,0,.35)}
+.dBtn small{font-size:15px;letter-spacing:2px}
+.dBtn.up{left:33%;top:0}.dBtn.down{left:33%;bottom:0}
+.dBtn.left{left:0;top:33%}.dBtn.right{right:0;top:33%}
+.dHub{position:absolute;left:33%;top:33%;width:34%;height:34%;background:rgba(42,18,48,.35);
+ border:3px solid rgba(255,233,176,.35)}
+.dBtn.on{background:rgba(255,210,62,.9);color:#3a1408}
 #layoutBar{position:absolute;left:50%;top:18px;transform:translateX(-50%);z-index:26;display:none;
  align-items:center;gap:14px;background:#14081c;border:4px solid var(--px-gold);
  box-shadow:0 6px 0 #000;padding:10px 18px;color:#ffe9c9;font-size:19px;font-weight:900;white-space:nowrap}
@@ -420,6 +436,7 @@ body.cover-mode #feedMarkE{opacity:0}
    <button class="pxbtn" id="menuStory">剧情</button>
    <button class="pxbtn" id="menuGallery">图鉴</button>
    <button class="pxbtn" id="menuLayout">⚙ 布局自定义</button>
+   <button class="pxbtn" id="menuControl">🎮 方向:十字键</button>
   </div>
  </div>
  <div class="ovl" id="map">
@@ -443,7 +460,8 @@ body.cover-mode #feedMarkE{opacity:0}
  <div id="buildHud"></div>
  <button class="pxbtn" id="exitBtn">退出</button>
  <button class="pxbtn" id="layoutBtn">⚙ 布局</button>
- <div id="layoutBar"><span>✋ 拖动摇杆/按钮改位置</span>
+ <div id="layoutBar"><span>✋ 拖动方向键/按钮改位置</span>
+  <button class="pxbtn" id="layoutControl">🎮 方向:十字键</button>
   <label>大小 <input id="layoutScale" type="range" min="70" max="140" value="100"></label>
   <label>透明 <input id="layoutAlpha" type="range" min="35" max="100" value="100"></label>
   <button class="pxbtn" id="layoutReset">恢复默认</button>
@@ -620,7 +638,7 @@ function loadPack(name){
  return packPromises[name]}
 function onPackLoaded(name){
  if(name==='gallery'){for(const c of CHARS){ /* 图鉴高清图兼作技能/必杀切入 */
-   ASSETS['hd-'+c.id+'-ult']=packSrc(packSrc('packs/gallery/'+c.id+'-ult.webp'));
+   ASSETS['hd-'+c.id+'-ult']=packSrc('packs/gallery/'+c.id+'-ult.webp');
    ASSETS['hd-'+c.id+'-skill']=packSrc('packs/gallery/'+c.id+'-punch.webp')}}
  if(name==='arenas'&&scene&&!scene.fighting)scene.setArena();
  if(typeof refreshLocks==='function')refreshLocks();
@@ -962,7 +980,7 @@ function showSelect(mode){if(mode)pendingMode=mode;hideAllScreens();
  const m=MODES.find(x=>x.id===pendingMode);
  document.querySelector('#select .sub').textContent=
   m.name+' · 选你的斗士 · 近攻J 重击K 远攻L 技能U 必杀I 援助O · 方向+攻击=组合招'+
-  (pendingMode==='training'?' · 训练场全角色可用':'')+(pendingMode==='dungeon'?' · 摇杆上下=纵深走位,清怪后往右走进下一房间':'')+' · 当前'+difficultyCfg().name+'难度';
+  (pendingMode==='training'?' · 训练场全角色可用':'')+(pendingMode==='dungeon'?' · 上下纵深·上跳下防,清怪后往右走进下一房间':'')+' · 当前'+difficultyCfg().name+'难度';
  $('startBtn').textContent=pendingMode==='campaign'?'选关 ▶':'开 打 ！';
  $('bossTierRow').style.display='flex';refreshDifficultyUi();
  loadPack('fighters');loadPack('arenas'); /* 进选角分阶段加载斗士/擂台包 */
@@ -1297,7 +1315,7 @@ function handleResult(sc,playerWon){const F=FIGHT||{mode:'campaign',stage:0};
    meta=metaBase+' · ◆+'+laugh+'笑点 · 累计通关 '+SAVE.dungeonClears+' 次\n'+buildSummary();
    mainLabel='再刷一次';mainFn=()=>dungeonRoom(0,true)}
   else{laugh=earnMode(maxCombo+((F.room||0)*8));
-   title='倒在房间 '+((F.room||0)+1);text='小怪成群时用摇杆上下纵深走位拉开,技能群伤清场,别被围住。强化清零。';
+   title='倒在房间 '+((F.room||0)+1);text='小怪成群时用斜方向纵深走位拉开,上跳下防,技能群伤清场,别被围住。强化清零。';
    meta=metaBase+' · ◆+'+laugh+'笑点\n'+buildSummary()+'(将清零)';
    mainLabel='重新刷图';mainFn=()=>dungeonRoom(0,true)}}
  else if(F.mode==='legacy'){laugh=earnMode(playerWon?20+maxCombo+gradeLaugh:maxCombo);
@@ -1414,7 +1432,7 @@ function ultCutin(c){const u=$('ultCut'),band=$('ultBand');
  $('skillTag').classList.remove('show');clearTimeout(skillTag._t); /* 必杀切入时收起技能条,不叠图 */
  band.style.background=c.theme; /* 像素框体实色,插画图保留 */
  const ui=$('ultImg');
- const usrc=c.id==='wa'?ASSETS['wa-laugh4']:(ASSETS['hd-'+c.id+'-ult']||ASSETS[c.id+'-ult']||(packSrc('packs/gallery/'+c.id+'-ult.webp')));
+ const usrc=c.id==='wa'?ASSETS['wa-laugh4']:(ASSETS['hd-'+c.id+'-ult']||ASSETS[c.id+'-ult']||packSrc('packs/gallery/'+c.id+'-ult.webp'));
  if(ui.dataset.src!==usrc){ui.dataset.src=usrc;ui.src=usrc} /* 同图不重设 */
  ui.style.imageRendering=c.id==='wa'?'pixelated':'auto' /* 奶蛙必杀切入=像素捧腹帧 */
  $('ultWho').textContent='必杀 · '+c.name;
@@ -1653,7 +1671,7 @@ class FightScene extends Phaser.Scene{
      remaining:this.roomRemaining||0,alive:(this.minions||[]).filter(m=>!m.dead).length,
      leaderDead:!!(this.E&&this.E.dead),queue:(this.waveQueue||[]).length}:null,
     pLane:this.P?Math.round(this.P.lane||0):null,eLane:this.E?Math.round(this.E.lane||0):null,
-    joy:window.__joy?{x:+window.__joy.x.toFixed(2),y:+window.__joy.y.toFixed(2),active:window.__joy.active}:null,
+    joy:window.__joy?{x:+window.__joy.x.toFixed(2),y:+window.__joy.y.toFixed(2),active:window.__joy.active}:null,controlMode:window.__controlMode||null,
     layout:window.__layoutState?{...window.__layoutState,pos:{...window.__layoutState.pos}}:null,
     packs:Object.fromEntries(Object.entries(PACKS).map(([k,v])=>[k,v.state])),
     bgm:bgmArena,dropLaugh:this.dropLaugh||0,
@@ -1802,7 +1820,7 @@ class FightScene extends Phaser.Scene{
     ' · 第1管血');
    this.time.delayedCall(700,()=>{if(!this.roundOver)
     this.moveTag(this.E,'双血条!打空第一管→二阶段狂暴+召唤')})}
-  if(F.mode==='dungeon')this.mechText.setText('刷图:摇杆上下纵深走位 · 清空房间往右走 GO · 剩余小怪 '+(F.roomMinions||0)).setAlpha(1);
+  if(F.mode==='dungeon')this.mechText.setText('刷图:斜方向纵深·上跳下防 · 清空房间往右走 GO · 剩余小怪 '+(F.roomMinions||0)).setAlpha(1);
   if(F.noAssist)this.time.delayedCall(700,()=>{if(!this.roundOver)this.moveTag(this.P,'⚠ 本关禁援助')});
   this.planWaves(F); /* 第二期: 小怪/精英波次排期 */
   playBgm(arena.id); /* 擂台专属BGM单曲分阶段加载 */
@@ -3015,7 +3033,7 @@ class FightScene extends Phaser.Scene{
    if(isDungeon&&this.fighting&&!this.roomCleared){
     const alive=this.minions.filter(m=>!m.dead).length;
     const remain=alive+(this.roomRemaining||0)+this.waveQueue.length+(E.dead?0:1);
-    this.mechText.setText('刷图房间 '+((FIGHT.room||0)+1)+'/'+FIGHT.rooms+' · 剩余敌人 '+remain+' · 摇杆上下纵深走位').setAlpha(1)}
+    this.mechText.setText('刷图房间 '+((FIGHT.room||0)+1)+'/'+FIGHT.rooms+' · 剩余敌人 '+remain+' · 斜方向纵深·上跳下防').setAlpha(1)}
    if(P.dashT>0){P.dashT-=rawDt;P.ghostT-=rawDt;
     if(P.ghostT<=0){P.ghostT=.045;this.ghost(P)}
     if(P.dashT<=0)b.setVelocityX(clamp(P.vx,-maxV,maxV))}
@@ -3338,17 +3356,16 @@ $('trainBar').appendChild(itemBtn);
 $('frameData').innerHTML='帧数据 @60fps(发生/持续/收招)<br>'+
  '轻拳 4/3/7 · 伤3.6 · 可三连段取消<br>重拳 16/5/22 · 伤12.5 · 破防强·浮空<br>'+
  '飞脚 11/6/16 · 伤7.8 · 对空<br>技能CD 5s · 援助CD 12s · 必杀需100能量<br>'+
- '精准格挡:出招命中前150ms内按防御→慢镜+反击x1.5<br>'+
+ '精准格挡:出招命中前150ms内下方向防御→慢镜+反击x1.5<br>'+
  '破防槽:格挡积攒满100眩晕1.6s · 不格挡自然衰减<br>'+
- '空中轻击续连(浮空衰减) · 落地瞬间防御/冲刺=受身';
+ '空中轻击续连(浮空衰减) · 落地瞬间下方向防御/冲刺=受身 · 上方向跳跃下方向防御';
 refreshDifficultyUi();refreshLocks();refreshArenaLocks();showMenu();
 CHARS.forEach((c,i)=>setTimeout(()=>{try{if(ASSETS['hd-'+c.id+'-ult'])
   new Image().src=ASSETS['hd-'+c.id+'-ult'];
  if(ASSETS['hd-'+c.id+'-skill'])new Image().src=ASSETS['hd-'+c.id+'-skill']}catch(e){}},600+i*180)); /* 空闲预解码切入图 */
 
-const BTNS=[ /* DNF手机布局: 左摇杆移动/纵深,右技能簇弧形排布;全部可拖拽自定义 */
- ['dash','冲刺',730,560,'small'],['assist','援助',736,440,'small'],
- ['block','防御',848,440,'small'],['jump','跳跃',852,560,''],
+const BTNS=[ /* DNF手机布局: 左方向键(十字键默认/摇杆可切换,上跳下防,刷图斜方向纵深) + 右技能簇;无跳跃/防御键,全部可拖拽自定义 */
+ ['dash','冲刺',806,560,'small'],['assist','援助',812,440,'small'],
  ['ult','必杀',940,432,''],['heavy','重击',972,560,''],
  ['skill','技能',1060,428,''],['ranged','远攻',1162,420,'small'],
  ['light','近攻',1088,548,'big']];
@@ -3408,9 +3425,30 @@ for(const[key,label,x,y,cls]of BTNS){
  b.style.left=x+'px';b.style.top=y+'px';b.dataset.k=key;b.setAttribute('role','button');
  b.setAttribute('aria-label',label);$('controls').appendChild(b);btnEls[key]=b}
 const joyEl=document.createElement('div');joyEl.id='joy';joyEl.dataset.k='joy';
- joyEl.innerHTML='<div id="joyBase"></div><div id="joyKnob">✥</div>';
+ joyEl.innerHTML='<div id="joyBase"></div><div class="joyHint up">↑跳</div><div class="joyHint down">↓防</div><div id="joyKnob">✥</div>'+
+  '<div class="dpad"><div class="dHub"></div>'+
+  '<div class="dBtn up" data-dir="up">▲<small>跳</small></div>'+
+  '<div class="dBtn down" data-dir="down">▼<small>防</small></div>'+
+  '<div class="dBtn left" data-dir="left">◀</div>'+
+  '<div class="dBtn right" data-dir="right">▶</div></div>';
  $('controls').appendChild(joyEl);
 const joyKnob=joyEl.querySelector('#joyKnob');
+const dBtnEls={};joyEl.querySelectorAll('.dBtn').forEach(b=>dBtnEls[b.dataset.dir]=b);
+/* 方向控制设置:十字键(默认,上跳下防)/摇杆(上推跳下推防),存档记住 */
+let controlMode='dpad';
+try{const v=localStorage.getItem('naijia-control-mode-v1');if(v==='joy'||v==='dpad')controlMode=v}catch(e){}
+window.__controlMode=controlMode;
+function applyControlMode(){
+ joyEl.classList.toggle('mode-dpad',controlMode==='dpad');
+ joyEl.classList.toggle('mode-joy',controlMode==='joy');
+ window.__controlMode=controlMode;
+ const mc=$('menuControl'),lc=$('layoutControl');
+ if(mc)mc.textContent='🎮 '+(controlMode==='dpad'?'十字键':'摇杆');
+ if(lc)lc.textContent='🎮 方向:'+(controlMode==='dpad'?'十字键':'摇杆');
+ try{localStorage.setItem('naijia-control-mode-v1',controlMode)}catch(e){}}
+function toggleControlMode(){controlMode=controlMode==='dpad'?'joy':'dpad';
+ clearAllTouch();applyControlMode();
+ toast(controlMode==='dpad'?'方向控制:十字键(上跳下防)':'方向控制:摇杆(上推跳下推防)')}
 window.__joy={x:0,y:0,active:false};window.__joyHeld={left:false,right:false,block:false,jump:false};
 window.__laneKeys={up:false,down:false};
 /* ---- 布局自定义: 位置/大小/透明度 localStorage 持久化 ---- */
@@ -3423,6 +3461,7 @@ try{const raw=localStorage.getItem(LAYOUT_KEY);
     for(const k in v.pos){const a=v.pos[k];
      if(Array.isArray(a)&&Number.isFinite(+a[0])&&Number.isFinite(+a[1]))
       pos[k]=[clamp(+a[0],0,1280),clamp(+a[1],0,720)]}
+   delete pos.jump;delete pos.block; /* 旧布局存档的跳跃/防御键位置清理 */
    layoutState={pos,scale:clamp(Number.isFinite(+v.scale)?+v.scale:1,.7,1.4),
     alpha:clamp(Number.isFinite(+v.alpha)?+v.alpha:1,.35,1)}}}}catch(e){}
 window.__layoutState=layoutState;
@@ -3447,7 +3486,7 @@ function enterLayoutEdit(fromMenu){layoutEditing=true;layoutFromMenu=!!fromMenu;
  if(scene&&scene.fighting)scene.fighting=false; /* 编辑时暂停,不会被打死 */
  clearAllTouch();document.body.classList.add('layout-edit');
  $('controls').style.display='block';$('layoutBar').style.display='flex';
- toast('拖动摇杆/按钮改位置,滑杆调大小透明度')}
+ toast('拖动方向键/按钮改位置,滑杆调大小透明度')}
 function exitLayoutEdit(){layoutEditing=false;window.__layoutEditing=false;document.body.classList.remove('layout-edit');
  if(scene&&FIGHT&&!scene.roundOver&&$('result').style.display!=='flex'&&$('draft').style.display!=='flex')scene.fighting=true;
  $('layoutBar').style.display='none';saveLayout();
@@ -3463,6 +3502,27 @@ function joyZoneAt(cx,cy){const r=joyEl.getBoundingClientRect();
  return Math.hypot(dx,dy)<r.width*.72}
 function updateJoy(cx,cy){
  const r=joyEl.getBoundingClientRect();
+ if(controlMode==='dpad'){ /* 十字键8方向:纯上跳/纯下防,斜方向刷图纵深+移动 */
+  const dx=(cx-(r.left+r.width/2))/(r.width/2),dy=(cy-(r.top+r.height/2))/(r.height/2);
+  const prevJump=window.__joyHeld.jump,prevX=window.__joy.x;
+  if(Math.hypot(dx,dy)<.22){window.__joy={x:0,y:0,active:true};
+   window.__joyHeld={left:false,right:false,block:false,jump:false};
+   for(const k in dBtnEls)dBtnEls[k].classList.remove('on');
+   joyEl.classList.add('on');for(const k of HELD_KEYS)syncHeld(k);return}
+  const sector=((Math.round(Math.atan2(dy,dx)/(Math.PI/4))%8)+8)%8;
+  const sx=[1,1,0,-1,-1,-1,0,1][sector],sy=[0,1,1,1,0,-1,-1,-1][sector];
+  const isDungeon=FIGHT&&FIGHT.mode==='dungeon';
+  const jumpIn=isDungeon?(sy<0&&sx===0):sy<0;
+  const blockIn=isDungeon?(sy>0&&sx===0):sy>0;
+  window.__joy={x:sx,y:sy*.85,active:true,dir:sector};
+  window.__joyHeld.left=sx<0;window.__joyHeld.right=sx>0;
+  window.__joyHeld.block=blockIn;window.__joyHeld.jump=jumpIn;
+  dBtnEls.up.classList.toggle('on',sy<0);dBtnEls.down.classList.toggle('on',sy>0);
+  dBtnEls.left.classList.toggle('on',sx<0);dBtnEls.right.classList.toggle('on',sx>0);
+  joyEl.classList.add('on');
+  if(sx!==0&&Math.sign(prevX)!==sx&&scene)scene.tapDir(sx); /* 双击方向冲刺 */
+  if(jumpIn&&!prevJump&&scene){scene.playerJump();buzz(8)}
+  for(const k of HELD_KEYS)syncHeld(k);return}
  let dx=(cx-(r.left+r.width/2))/(r.width*.40),dy=(cy-(r.top+r.height/2))/(r.height*.40);
  const mag=Math.hypot(dx,dy);if(mag>1){dx/=mag;dy/=mag}
  if(Math.hypot(dx,dy)<.14){dx=0;dy=0}
@@ -3472,15 +3532,18 @@ function updateJoy(cx,cy){
  const travel=54*layoutState.scale;
  joyKnob.style.transform='translate(calc(-50% + '+(dx*travel)+'px),calc(-50% + '+(dy*travel)+'px))';
  const isDungeon=FIGHT&&FIGHT.mode==='dungeon';
+ /* 无跳跃/防御键:非刷图上推跳/下推防;刷图中小幅上下=纵深走位,推满(|dy|>.78)上跳/下防 */
+ const jumpTh=isDungeon?-.78:-.55,blockTh=isDungeon?.78:.55;
  window.__joyHeld.left=dx<-.35;window.__joyHeld.right=dx>.35;
- window.__joyHeld.block=!isDungeon&&dy>.55;window.__joyHeld.jump=!isDungeon&&dy<-.55;
- if(!isDungeon&&dy<-.55&&prevY>=-.55&&scene)scene.playerJump(); /* 格斗模式摇杆上推=跳 */
+ window.__joyHeld.block=dy>blockTh;window.__joyHeld.jump=dy<jumpTh;
+ if(dy<jumpTh&&prevY>=jumpTh&&scene){scene.playerJump();buzz(8)} /* 上推边沿触发跳跃,回中再推可二段跳 */
  for(const k of HELD_KEYS)syncHeld(k)}
 function resetJoy(){window.__joy={x:0,y:0,active:false};
  window.__joyHeld={left:false,right:false,block:false,jump:false};
  joyEl.classList.remove('on');joyKnob.style.transform='translate(-50%,-50%)';
+ for(const k in dBtnEls)dBtnEls[k].classList.remove('on');
  for(const k of HELD_KEYS)syncHeld(k)}
-applyLayout();
+applyLayout();applyControlMode();
 const controlsEl=$('controls');
 controlsEl.addEventListener('pointerdown',e=>{e.preventDefault();ac();
  try{controlsEl.setPointerCapture(e.pointerId)}catch(err){}
@@ -3552,6 +3615,8 @@ function updateBtnStates(sc,force){if(!force&&++btnTick%12)return;if(!sc.P)retur
  btnEls.ranged.classList.toggle('cool',sc.P.rangedCd>0);
  btnEls.ult.textContent=sc.P.en>=100?'必杀!':'必杀 '+Math.floor(sc.P.en)}
 $('layoutBtn').onclick=()=>{ac();enterLayoutEdit(false)};
+$('menuControl').onclick=()=>{ac();SFX.select();toggleControlMode()};
+$('layoutControl').onclick=()=>{ac();SFX.select();toggleControlMode()};
 $('menuLayout').onclick=()=>{ac();SFX.select();enterLayoutEdit(true)};
 $('layoutDone').onclick=()=>{ac();SFX.select();exitLayoutEdit()};
 $('layoutReset').onclick=()=>{layoutState={pos:{},scale:1,alpha:1};applyLayout();saveLayout();toast('布局已恢复默认')};
