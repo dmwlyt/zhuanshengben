@@ -584,16 +584,6 @@ function curArena(){if(typeof FIGHT!=='undefined'&&FIGHT&&FIGHT.forceArena&&FIGH
 const PACKS={fighters:{state:'idle',mb:1.9,label:'斗士扩展包'},arenas:{state:'idle',mb:3.5,label:'擂台扩展包'},
  gallery:{state:'idle',mb:5.6,label:'图鉴扩展包'},bgm:{state:'idle',mb:.6,label:'音乐包'}};
 const packPromises={};
-function packFiles(name){
- const files=[];
- if(name==='fighters'){for(const c of CHARS)for(const f of ALL_FRAMES)
-   files.push({key:'hd-'+c.id+'-'+f,src:'packs/fighters/'+c.id+'-'+f+'.png'})}
- else if(name==='arenas'){for(const a of ARENAS)
-   files.push({key:'bghd-'+a.id,src:'packs/arenas/bg-'+a.id+'.webp'})}
- else if(name==='gallery'){for(const c of CHARS)for(const pose of
-   ['idle','walk','jump','crouch','punch','kick','hurt','ult'])
-   files.push({key:'gal-'+c.id+'-'+pose,src:packSrc('packs/gallery/'+c.id+'-'+pose+'.webp')})}
- return files}
 const packDataPromises={};
 function ensurePackData(name){if(window.__PACKDATA&&window.__PACKDATA['__'+name])return Promise.resolve(true);
  if(packDataPromises[name])return packDataPromises[name];
@@ -603,7 +593,17 @@ function ensurePackData(name){if(window.__PACKDATA&&window.__PACKDATA['__'+name]
    sc.src='packs-data-'+name+'-'+i+'.js';sc.onload=()=>res(true);sc.onerror=()=>res(false);
    document.head.appendChild(sc)});if(!ok)return false}return true})();
  return packDataPromises[name]}
-function packSrc(src){return (window.__PACKDATA&&window.__PACKDATA[src])||src}
+const packSrc=src=>(window.__PACKDATA&&window.__PACKDATA[src])||src;
+function packFiles(name){
+ const files=[];
+ if(name==='fighters'){for(const c of CHARS)for(const f of ALL_FRAMES)
+   files.push({key:'hd-'+c.id+'-'+f,src:'packs/fighters/'+c.id+'-'+f+'.png'})}
+ else if(name==='arenas'){for(const a of ARENAS)
+   files.push({key:'bghd-'+a.id,src:'packs/arenas/bg-'+a.id+'.webp'})}
+ else if(name==='gallery'){for(const c of CHARS)for(const pose of
+   ['idle','walk','jump','crouch','punch','kick','hurt','ult'])
+   files.push({key:'gal-'+c.id+'-'+pose,src:'packs/gallery/'+c.id+'-'+pose+'.webp'})}
+ return files}
 function loadPack(name){
  if(PACKS[name].state==='done')return Promise.resolve(true);
  if(packPromises[name])return packPromises[name];
@@ -641,6 +641,10 @@ function onPackLoaded(name){
    ASSETS['hd-'+c.id+'-ult']=packSrc('packs/gallery/'+c.id+'-ult.webp');
    ASSETS['hd-'+c.id+'-skill']=packSrc('packs/gallery/'+c.id+'-punch.webp')}}
  if(name==='arenas'&&scene&&!scene.fighting)scene.setArena();
+ document.querySelectorAll('#grid .card img').forEach((img,i)=>{const c=CHARS[i];
+  img.style.visibility='visible';img.src=ASSETS[c.id+'-idle']||ASSETS['hd-'+c.id+'-idle']||'data:image/gif;base64,R0lGODlhAQABAAAAACw='});
+ document.querySelectorAll('#arenaRow .arena img').forEach((img,i)=>{const a=[{id:'sakura'},...ARENAS][i];
+  img.style.visibility='visible';img.src=ASSETS['bg-'+a.id]||ASSETS['bghd-'+a.id]||'data:image/gif;base64,R0lGODlhAQABAAAAACw='});
  if(typeof refreshLocks==='function')refreshLocks();
  if(typeof refreshArenaLocks==='function')refreshArenaLocks();
  if(typeof showDetail==='function'&&$('select').style.display!=='none')showDetail();
@@ -948,7 +952,7 @@ function setDifficulty(i,announce=true){SAVE.difficulty=clamp(i|0,0,2);bossTier=
 let _idlePreload=false;
 function showMenu(){stopLaugh();stopBgm();hideAllScreens();
  if(!_idlePreload&&!window.__feed){_idlePreload=true;
-  setTimeout(()=>{loadPack('fighters').then(()=>loadPack('arenas'))},6000)}$('controls').style.display='none';
+  setTimeout(()=>{loadPack('fighters').then(()=>loadPack('arenas')).then(()=>setTimeout(()=>loadPack('gallery'),1500))},800) /* 扩展包开机即分阶段全量加载,贴图不再缺失/破图 */}$('controls').style.display='none';
  $('tools').style.display='flex';$('exitBtn').style.display='none';$('layoutBtn').style.display='none';
  $('trainBar').style.display='none';$('frameData').style.display='none';
  $('buildHud').style.display='none';FIGHT=null;
@@ -1523,14 +1527,12 @@ class Fighter{
 /* ===== Fight Scene (Phaser 4.3 + Arcade Physics) ===== */
 class FightScene extends Phaser.Scene{
  constructor(){super('fight')}
- preload(){
-  for(const a of ARENAS)if(!a.pack)this.load.image('bg-'+a.id,ASSETS['bg-'+a.id]);
-  for(let i=1;i<=8;i++)this.load.image('wa-laugh'+i,ASSETS['wa-laugh'+i]); /* 奶蛙像素捧腹大笑逐帧 */
-  for(const c of CHARS)if(!c.pack)for(const p of ALL_FRAMES)
-   this.load.image(c.id+'-'+p,ASSETS[c.id+'-'+p]);
-  for(const m of MONSTERS)for(const p of ALL_FRAMES)
-   this.load.image('mon-'+m.id+'-'+p,ASSETS['mon-'+m.id+'-'+p]); /* 小怪怪物帧 */
-  for(const a of['crown','horns','armor'])this.load.image('acc-'+a,ASSETS['acc-'+a]);
+ preload(){const L=(k,src)=>{if(src)this.load.image(k,src)}; /* 缺图不喂undefined给Phaser,避免__MISSING绿块 */
+  for(const a of ARENAS)if(!a.pack)L('bg-'+a.id,ASSETS['bg-'+a.id]);
+  for(let i=1;i<=8;i++)L('wa-laugh'+i,ASSETS['wa-laugh'+i]);
+  for(const c of CHARS)if(!c.pack)for(const p of ALL_FRAMES)L(c.id+'-'+p,ASSETS[c.id+'-'+p]);
+  for(const m of MONSTERS)for(const p of ALL_FRAMES)L('mon-'+m.id+'-'+p,ASSETS['mon-'+m.id+'-'+p]);
+  for(const a of['crown','horns','armor'])L('acc-'+a,ASSETS['acc-'+a]);
  }
  create(){
   scene=this;this.fighting=false;this.roundOver=false;this.timer=60;this.combo=0;this.comboT=0;
@@ -3243,7 +3245,7 @@ const grid=$('grid');
 CHARS.forEach((c,i)=>{
  const d=document.createElement('div');d.className='card'+(i===sel?' sel':'');
  d.style.setProperty('--theme',c.theme);
- d.innerHTML='<img src="'+(ASSETS[c.id+'-idle']||packSrc('packs/fighters/'+c.id+'-idle.png'))+'"><div class="nm">'+c.name+'</div><div class="tt">'+c.title+'</div><div class="wp">'+c.weapon+'</div>';
+ d.innerHTML='<img onerror="this.style.visibility=\'hidden\'" src="'+(ASSETS[c.id+'-idle']||'data:image/gif;base64,R0lGODlhAQABAAAAACw=') /* 扩展包斗士先占位,加载完onPackLoaded刷新,不发404破图 */+'"><div class="nm">'+c.name+'</div><div class="tt">'+c.title+'</div><div class="wp">'+c.weapon+'</div>';
  d.onclick=()=>{sel=i;SFX.select();document.querySelectorAll('.card').forEach((el,j)=>el.classList.toggle('sel',j===i));
   showDetail();if(scene&&!scene.fighting)scene.makeIdlePair()};
  grid.appendChild(d)});
@@ -3285,7 +3287,7 @@ showDetail();
 const arenaRow=$('arenaRow');
 [{id:'auto',name:'随关卡'},...ARENAS].forEach((a,i)=>{
  const d=document.createElement('div');d.className='arena'+(i===0?' sel':'');d.dataset.arena=a.id;
- d.innerHTML='<img src="'+(ASSETS['bg-'+(a.id==='auto'?'sakura':a.id)]||packSrc('packs/arenas/bg-'+a.id+'.webp'))+'"><div class="an">'+a.name+'</div>';
+ d.innerHTML='<img onerror="this.style.visibility=\'hidden\'" src="'+(ASSETS['bg-'+(a.id==='auto'?'sakura':a.id)]||'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+'"><div class="an">'+a.name+'</div>';
  d.onclick=()=>{if(a.id!=='auto'&&!arenaUnlocked(a.id)){
    toast('🔒 '+a.name+' 需 ◆'+ARENA_LOCK[a.id].cost+' 在解锁商店购买');return}
   arenaSel=i-1;SFX.select();
@@ -3497,13 +3499,14 @@ function clientToStage(cx,cy){ /* 含横竖屏旋转的坐标逆变换 */
  const m=new DOMMatrix(getComputedStyle(stage).transform);
  const inv=m.inverse();const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
  return[640+inv.a*dx+inv.c*dy,360+inv.b*dx+inv.d*dy]}
-function joyZoneAt(cx,cy){const r=joyEl.getBoundingClientRect();
- const dx=cx-(r.left+r.width/2),dy=cy-(r.top+r.height/2);
- return Math.hypot(dx,dy)<r.width*.72}
+function joyStageCenter(){const pos=layoutState.pos.joy||[JOY_DEF.x,JOY_DEF.y];
+ const half=98*layoutState.scale;return[pos[0]+half,pos[1]+half,half]}
+function joyZoneAt(cx,cy){const[sx,sy]=clientToStage(cx,cy);const[jx,jy,half]=joyStageCenter();
+ return Math.hypot(sx-jx,sy-jy)<half*1.44} /* 舞台坐标判定:竖屏旋转90度时上下键不再串成左右 */
 function updateJoy(cx,cy){
- const r=joyEl.getBoundingClientRect();
- if(controlMode==='dpad'){ /* 十字键8方向:纯上跳/纯下防,斜方向刷图纵深+移动 */
-  const dx=(cx-(r.left+r.width/2))/(r.width/2),dy=(cy-(r.top+r.height/2))/(r.height/2);
+ const[stx,sty]=clientToStage(cx,cy);const[jx,jy,half]=joyStageCenter();
+ if(controlMode==='dpad'){ /* 十字键8方向:纯上跳/纯下防,斜方向刷图纵深+移动;舞台坐标,竖屏旋转不串键 */
+  const dx=(stx-jx)/half,dy=(sty-jy)/half;
   const prevJump=window.__joyHeld.jump,prevX=window.__joy.x;
   if(Math.hypot(dx,dy)<.22){window.__joy={x:0,y:0,active:true};
    window.__joyHeld={left:false,right:false,block:false,jump:false};
@@ -3523,7 +3526,7 @@ function updateJoy(cx,cy){
   if(sx!==0&&Math.sign(prevX)!==sx&&scene)scene.tapDir(sx); /* 双击方向冲刺 */
   if(jumpIn&&!prevJump&&scene){scene.playerJump();buzz(8)}
   for(const k of HELD_KEYS)syncHeld(k);return}
- let dx=(cx-(r.left+r.width/2))/(r.width*.40),dy=(cy-(r.top+r.height/2))/(r.height*.40);
+ let dx=(stx-jx)/(half*.80),dy=(sty-jy)/(half*.80);
  const mag=Math.hypot(dx,dy);if(mag>1){dx/=mag;dy/=mag}
  if(Math.hypot(dx,dy)<.14){dx=0;dy=0}
  const prevY=window.__joy.y;
