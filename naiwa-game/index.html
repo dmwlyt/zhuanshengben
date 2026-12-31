@@ -517,7 +517,7 @@ const ASSETS={"laugh": "data:audio/mpeg;base64,SUQzBAAAAAAAT1RDT1AAAAAiAAADMmQ3M
 /* ===== config (OpenGame 模板思路: config / rules / renderer / audio 分离) ===== */
 const W=1280,H=720,GROUND=648;
 /* 第二期宽擂台: 世界宽于屏幕,镜头跟随双方中点,背景多层视差(远慢近快) */
-const WORLD_W=1760,WORLD_L=120,WORLD_R=1640,CAM_MAX=WORLD_W-W;
+const WORLD_W=2160,WORLD_L=120,WORLD_R=2040,CAM_MAX=WORLD_W-W; /* 场景加大:宽擂台2160 */
 const CHARS=[
  {id:'wa',name:'奶蛙',title:'捧腹大魔王',hp:100,atk:1,spd:1,weapon:'金铃笑波扇',skill:'金铃笑波',ult:'笑倒全场',desc:'均衡全能，笑波震退',color:0xffd23e,theme:'#ffd23e'},
  {id:'mao',name:'奶猫',title:'爪速之王',hp:88,atk:.9,spd:1.28,weapon:'粉爪刃',skill:'粉爪连挠',ult:'九命乱抓',desc:'攻速最快，连招不断',color:0xff9ecb,theme:'#ff9ecb'},
@@ -677,8 +677,8 @@ const STORY=[
  ['3-5 最终BOSS 奶蛙大魔王','捧腹大笑震天响,笑倒全场!镜像奶蛙双血条+小怪精英齐上,赢下它,你就是奶家人拳王!']];
 /* 像素逐帧动画: 每状态多帧循环/单次, 不再单张贴图平移 */
 const ANIMS={
- idle:{frames:['idle','idle-b','idle','idle-c'],fps:7,loop:true},
- walk:{frames:['walk','walk-b','idle','idle-b'],fps:12,loop:true},
+ idle:{frames:['idle','idle-b','idle','idle-c'],fps:9,loop:true},
+ walk:{frames:['walk','walk-b','idle','idle-b'],fps:14,loop:true},
  jump:{frames:['jump','jump-b','jump'],fps:8,loop:true},
  crouch:{frames:['crouch','crouch-b','crouch'],fps:5,loop:true},
  punch:{frames:['punch-w','punch','punch','punch-r','idle-b'],fps:20,loop:false},
@@ -690,8 +690,8 @@ const ANIMS={
  punchH:{frames:['crouch','punch-w','punch-w','punch','punch','punch','punch-r','idle-b'],fps:11,loop:false},
  kick:{frames:['kick-w','kick','kick','kick-r','idle-b'],fps:18,loop:false},
  sweep:{frames:['crouch','kick','kick','crouch'],fps:18,loop:false},
- hurt:{frames:['hurt','hurt-b','hurt','idle-b'],fps:16,loop:false},
- ult:{frames:['ult','ult-b','punch','ult','kick','ult-b'],fps:12,loop:true},
+ hurt:{frames:['hurt','hurt-b','hurt','idle-b'],fps:20,loop:false},
+ ult:{frames:['ult','ult-b','punch','ult','kick','ult-b'],fps:14,loop:true},
  /* 奶蛙捧腹大笑逐帧: 吸气挺直->弯腰->深弯压肚->回弹->抖肩 (tools/make-wa-laugh.py) */
  laugh:{frames:['laugh1','laugh2','laugh3','laugh4','laugh5','laugh6','laugh7','laugh8'],fps:11,loop:true}};
 const ALL_FRAMES=['idle','idle-b','idle-c','walk','walk-b','jump','jump-b','crouch','crouch-b',
@@ -699,7 +699,7 @@ const ALL_FRAMES=['idle','idle-b','idle-c','walk','walk-b','jump','jump-b','crou
 /* 帧数据 @60fps: 发生/持续/收招 (拳皇式) */
 /* 轻重区别: 轻=快/低伤/小击退/可连段;重=慢蓄力/高伤/大击退浮空/破防强/收招大破绽 */
 const MOVES={
- light:{name:'轻拳',pose:'punchL',startup:4,active:3,recover:7,dmg:3.6,range:205,kb:120,hitstun:.18,tier:1,lunge:185},
+ light:{name:'轻拳',pose:'punchL',startup:4,active:3,recover:7,dmg:3.6,range:215,kb:215,hitstun:.18,tier:1,lunge:205},
  heavy:{name:'重拳',pose:'punchH',startup:16,active:5,recover:22,dmg:12.5,range:225,kb:860,hitstun:.5,tier:2,lunge:380,launch:-260,heavy:true},
  kick:{name:'飞脚',pose:'kick',startup:11,active:6,recover:16,dmg:7.8,range:245,kb:330,hitstun:.32,tier:2,lunge:430}};
 /* 难度表 (fighting-design/game-ai): 逐关反应/防御/确反/对空/连招递增;第5关=BOSS三阶段
@@ -1369,8 +1369,8 @@ function noise(dur,vol,freq,type){if(muted)return;const c=ac();if(!c)return;
 const laterSfx=(ms,fn)=>setTimeout(()=>{if(!muted)fn()},ms);
 const SFX={swing:()=>noise(.12,.08,1800),swingL:()=>noise(.07,.06,2600),
  swingH:()=>{noise(.28,.16,650);tone(90,45,.3,'sawtooth',.12)},
- hit:()=>{noise(.1,.28,700);tone(160,55,.12,'triangle',.25)},
- heavy:()=>{noise(.2,.4,420);tone(110,38,.25,'triangle',.4)},block:()=>tone(520,300,.08,'square',.1),
+ hit:()=>{noise(.09,.3,900);tone(210,60,.11,'triangle',.3);tone(95,48,.13,'sine',.32)},
+ heavy:()=>{noise(.22,.45,380,'lowpass');tone(130,34,.3,'triangle',.48);tone(64,30,.34,'sine',.55);noise(.08,.22,2600,'highpass')},block:()=>tone(520,300,.08,'square',.1),
  jump:()=>tone(300,620,.16,'sine',.1),skill:()=>{tone(440,990,.22,'sawtooth',.1);noise(.2,.12,2400)},
  ult:()=>{tone(196,784,.5,'sawtooth',.16);setTimeout(()=>tone(784,1568,.4,'sawtooth',.14),160)},
  ko:()=>{noise(.5,.45,300);tone(220,40,.7,'triangle',.45)},hurt:()=>tone(340,180,.1,'square',.08),
@@ -1451,7 +1451,7 @@ function ultCutin(c){const u=$('ultCut'),band=$('ultBand');
 class Fighter{
  constructor(sc,ci,x,dir,isPlayer,scaleMul){
   this.sc=sc;this.ci=clamp(ci|0,0,CHARS.length-1);this.c=CHARS[this.ci]; /* 索引兜底防构造崩溃冻结 */this.dir=dir;this.isPlayer=isPlayer;
-  this.scaleMul=scaleMul||1;this.maxhp=this.c.hp;this.isBoss=false;this.phase=1;this.texPrefix=this.c.id;
+  this.scaleMul=(scaleMul||1)*.72; /* 角色缩小0.72倍 */this.maxhp=this.c.hp;this.isBoss=false;this.phase=1;this.texPrefix=this.c.id;
   this.hp=this.maxhp;this.en=isPlayer?35:25;this.state='idle';this.stateT=0;this.move=null;this.moveKey=null;
   this.hitDone=false;this.chain=0;this.buffered=null;this.bufferT=0;this.cd=0;this.shield=0;this.stun=0;
   this.blocking=false;this.crouch=false;this.blockstunT=0;
@@ -1460,14 +1460,14 @@ class Fighter{
   this.parryT=0;this.juggle=0;this.knockdown=false;this.techWindowT=0;this.techInputAt=0;
   this.landRecoverT=0;this.invulnT=0;this.lane=0;this.laneVel=0;this.isMinion=false;this.isElite=false;this.affix=null;this.role='chaser';this.minionCd=0;this.eliteEnraged=false;this._prevVy=0;this.comboHits=0;this.comboResetT=0;this.atkId=0;this.aiReactFor=-1;this.aiReactAt=0;this.aiComboFor=-1;this.aiPlanT=0;this.bossPatternT=5;this.wasHitstun=false;this.aiMem={block:0,jump:0,attack:0};this.rangedCd=0;this.assistCd=0;this.coyote=0;this.jumps=0;this.dashT=0;this.dashCd=0;this.jumpBuf=0;this.jumpCut=false;this.landT=0;this.ghostT=0;this.lastTap={};this.aiT=0;this.aiCd=0;this.aiPlan='approach';this.dead=false;this.walkPh=0;this.hurtFlash=0;this.monster=null;this.acc=null;this.accSprite=null;this.chargeT=0;this.specialCd=2+Math.random()*2;this._gritShown=false;this._whiffAt=0;
   this.shadow=sc.add.ellipse(x,GROUND+16,190*this.scaleMul,34,0x000000,.38).setDepth(2);
-  this.bodyObj=sc.add.rectangle(x,GROUND-105,104,210,0xffffff,0);
+  this.bodyObj=sc.add.rectangle(x,GROUND-105*this.scaleMul,104*this.scaleMul,210*this.scaleMul,0xffffff,0);
   sc.physics.add.existing(this.bodyObj);
   const b=this.bodyObj.body;b.setCollideWorldBounds(true);b.setGravityY(2300);b.setMaxVelocity(980,1600);b.setDragX(0); /* 摩擦自理,drag会吃掉冲刺/突进 */
   const initTex=sc.textures.exists('hd-'+this.c.id+'-idle')?'hd-'+this.c.id+'-idle':
    (sc.textures.exists(this.c.id+'-idle')?this.c.id+'-idle':'wa-idle');
   this.sprite=sc.add.sprite(x,GROUND,initTex).setOrigin(.5,1).setDepth(4);
   this.sprite.setDisplaySize(96*4*this.scaleMul,72*4*this.scaleMul);
-  this.pose='idle';this.anim=ANIMS.idle;this.animIdx=0;this.animT=0;
+  this.pose='idle';this.anim=ANIMS.idle;this.animIdx=0;this.animT=0;this.lean=0;this.hitShakeT=0;this.sq={x:1,y:1};this._sqTween=null;this._stepDustT=0;
   this.baseScaleY=this.sprite.scaleY;this.baseScaleX=this.sprite.scaleX;
   this.nameTag=sc.add.text(x,GROUND-282*this.scaleMul,this.c.name,{fontSize:'24px',fontStyle:'bold',fontFamily:'Courier New,monospace',color:'#fff',stroke:'#000',strokeThickness:5}).setOrigin(.5).setDepth(6).setVisible(false);
   /* 同角色区分: 不换色;头顶标记 + 只有玩家脚下有地面光标跟随 */
@@ -1480,15 +1480,19 @@ class Fighter{
  get x(){return this.bodyObj.x} get y(){return this.bodyObj.y}
  get bottom(){return this.bodyObj.body.bottom} get vx(){return this.bodyObj.body.velocity.x}
  get airborne(){return !this.bodyObj.body.blocked.down&&this.bottom<GROUND-6}
- setPose(p,force){if(this.pose===p&&!force)return;this.pose=p;this.anim=ANIMS[p]||ANIMS.idle;
-  this.animIdx=0;this.animT=0;this.applyFrame()}
+ setPose(p,force){if(this.pose===p&&!force)return;
+  const soft=(this.pose==='idle'||this.pose==='walk')&&(p==='idle'||p==='walk')&&!force;
+  this.pose=p;this.anim=ANIMS[p]||ANIMS.idle;
+  this.animIdx=0;if(!soft)this.animT=0;this.applyFrame()}
  applyFrame(){const base=this.texPrefix+'-'+this.anim.frames[this.animIdx];
   const k=this.sc.textures.exists('hd-'+base)?'hd-'+base:base; /* 高清帧包加载后自动升级 */
   if(this.sc.textures.exists(k))this.sprite.setTexture(k);
   this.sprite.setDisplaySize(96*4*this.scaleMul,72*4*this.scaleMul);
-  this.baseScaleX=this.sprite.scaleX;this.baseScaleY=this.sprite.scaleY}
- animTick(dt){ /* 逐帧推进; 单次动画停在末帧等状态机切走 */
-  this.animT+=dt;const step=1/this.anim.fps;
+  this.baseScaleX=this.sprite.scaleX;this.baseScaleY=this.sprite.scaleY;
+  this.sprite.scaleX=this.baseScaleX*this.sq.x;this.sprite.scaleY=this.baseScaleY*this.sq.y}
+ animTick(dt){ /* 逐帧推进; 单次动画停在末帧等状态机切走;走路帧速随移速缩放防滑步 */
+  const spdF=this.pose==='walk'?clamp(Math.abs(this.vx)/330,.65,1.55):1;
+  this.animT+=dt*spdF;const step=1/this.anim.fps;
   while(this.animT>=step){this.animT-=step;
    if(this.animIdx<this.anim.frames.length-1)this.animIdx++;
    else if(this.anim.loop)this.animIdx=0;else break;
@@ -1496,14 +1500,23 @@ class Fighter{
  face(opp){if(this.state==='attack'||this.state==='skill'||this.state==='ult'||this.dead)return;
   this.dir=opp.x>=this.x?1:-1}
  squash(sx,sy,dur){const s=this.sprite;
+  if(this._sqTween){this._sqTween.stop();this._sqTween=null}
+  this.sq.x=sx;this.sq.y=sy;
   s.scaleX=this.baseScaleX*sx;s.scaleY=this.baseScaleY*sy;
-  this.sc.time.delayedCall(dur||160,()=>{if(s.active){s.scaleX=this.baseScaleX;s.scaleY=this.baseScaleY}})}
+  this._sqTween=this.sc.tweens.add({targets:this.sq,x:1,y:1,duration:Math.max(dur||160,150),
+   ease:'Back.easeOut',onUpdate:()=>{if(s.active){s.scaleX=this.baseScaleX*this.sq.x;
+    s.scaleY=this.baseScaleY*this.sq.y}},onComplete:()=>{this._sqTween=null}})}
  sync(time){
   const b=this.bodyObj.body;
-  this.sprite.x=this.x;this.sprite.y=this.bottom+4+(this.lane||0);
+  const shakeOff=this.hitShakeT>0?(Math.random()*2-1)*11*Math.min(1,this.hitShakeT/.14):0;
+  const bob=this.dead?0:(!this.airborne&&this.pose==='walk'?-Math.abs(Math.sin(this.walkPh*1.6))*4:
+   (!this.airborne&&this.pose==='idle'?Math.sin(time/280+this.ci)*2:0));
+  this.sprite.x=this.x+shakeOff;this.sprite.y=this.bottom+4+(this.lane||0)+bob;
   this.sprite.setDepth(4+(this.lane||0)*.008);this.shadow.setDepth(2+(this.lane||0)*.004);
   this.sprite.setFlipX(this.dir<0);
-  if(!this.winSpin)this.sprite.angle=this.dead?this.sprite.angle:(Math.abs(b.velocity.x)>260?Math.sign(b.velocity.x)*4:0);
+  if(!this.winSpin&&!this.dead){const leanT=clamp(b.velocity.x/445,-1,1)*5+
+    (this.airborne?clamp(b.velocity.y/1100,-1,1)*3*this.dir:0);
+   this.lean+=(leanT-this.lean)*.16;this.sprite.angle=this.lean}
   /* 地面投影: 跳跃时留在地面,只跟随水平位置,随高度缩小变淡 */
   this.shadow.x=this.x;this.shadow.y=GROUND+16+(this.lane||0);
   const airH=clamp((GROUND-this.bottom)/320,0,1);
@@ -1521,7 +1534,7 @@ class Fighter{
    this.accSprite.x=this.x;this.accSprite.y=ay+(this.lane||0);
    this.accSprite.setDepth(4.5+(this.lane||0)*.008);
    this.accSprite.setAlpha(this.dead?.25:1);this.accSprite.angle=this.sprite.angle}
-  if(this.shieldFx){this.shieldFx.x=this.x;this.shieldFx.y=this.bottom-150+(this.lane||0);
+  if(this.shieldFx){this.shieldFx.x=this.x;this.shieldFx.y=this.bottom-120+(this.lane||0);
    this.shieldFx.setVisible(this.shield>0);this.shieldFx.setAlpha(.12+.06*Math.sin(time/120))}
  }
 }
@@ -1540,9 +1553,9 @@ class FightScene extends Phaser.Scene{
   this.hitstopUntil=0;this.speedScale=1;this.trauma=0;this.projectiles=[];this.floaters=[];
   /* 视差三层: 远景(慢/压暗) -> 主景 -> 地面纹理条(快,随角色滚动);HUD固定屏幕 */
   this.camX=240;
-  this.bgFar=this.add.image(W/2,H/2,'bg-'+curArena().id).setDisplaySize(2240,H)
+  this.bgFar=this.add.image(W/2,H/2,'bg-'+curArena().id).setDisplaySize(2740,H)
    .setDepth(0).setScrollFactor(0).setTint(0x9a8ab0).setAlpha(.92);
-  this.bgImg=this.add.image(W/2,H/2,'bg-'+curArena().id).setDisplaySize(2080,H)
+  this.bgImg=this.add.image(W/2,H/2,'bg-'+curArena().id).setDisplaySize(2540,H)
    .setDepth(1).setScrollFactor(0);
   this.bgShade=this.add.rectangle(W/2,H/2,W,H,0x2a0a20,.08).setDepth(2).setScrollFactor(0);
   this.bgFg=this.add.tileSprite(W/2,GROUND+54,W,108,'bg-'+curArena().id)
@@ -1719,8 +1732,8 @@ class FightScene extends Phaser.Scene{
   const a=curArena();this.arena=a;
   const hd=this.textures.exists('bghd-'+a.id);
   let key=hd?'bghd-'+a.id:'bg-'+a.id;if(!this.textures.exists(key))key='bg-bamboo';this.bgHd=hd;
-  if(this.bgFar)this.bgFar.setTexture(key).setDisplaySize(2240,H);
-  if(this.bgImg)this.bgImg.setTexture(key).setDisplaySize(2080,H);
+  if(this.bgFar)this.bgFar.setTexture(key).setDisplaySize(2740,H);
+  if(this.bgImg)this.bgImg.setTexture(key).setDisplaySize(2540,H);
   if(this.bgFg){this.bgFg.setTexture(key);
    this.bgFg.tileScaleX=this.bgFg.tileScaleY=hd?1:4;
    this.bgFg.tilePositionY=hd?596:149}
@@ -1773,8 +1786,8 @@ class FightScene extends Phaser.Scene{
   if(eIdx===sel&&isBoss&&F.mode!=='campaign')eIdx=0; /* Boss挑战选西格玛时换捧腹奶蛙;闯关同角色不换色靠光标区分 */
   if(isBoss)eScale=1.16; /* BOSS体型放大(不换色) */
   const isDungeon=F.mode==='dungeon';
-  this.P=new Fighter(this,sel,isDungeon?330:560,1,true,1);
-  this.E=new Fighter(this,eIdx,isDungeon?1280:1200,-1,false,eScale);
+  this.P=new Fighter(this,sel,isDungeon?330:520,1,true,1);
+  this.E=new Fighter(this,eIdx,isDungeon?1420:1260,-1,false,eScale);
   if(isDungeon){this.P.lane=0;this.E.lane=-46;this.roomCleared=false;this.transitioning=false;
    this.roomRemaining=Math.max(0,(F.roomMinions||6)-5)}
   this.drawGate();
@@ -1832,7 +1845,7 @@ class FightScene extends Phaser.Scene{
  }
  /* ---- game-feel: 分级反馈 (trauma震屏/顿帧/粒子/闪白/飘字) ---- */
  auraFx(f,tier){ /* 背层:角色身后主题色光晕+扩散环 */
-  const gl=this.add.image(f.x,f.bottom-165,'glow-'+f.c.id).setDepth(3).setBlendMode('ADD')
+  const gl=this.add.image(f.x,f.bottom-134,'glow-'+f.c.id).setDepth(3).setBlendMode('ADD')
    .setScale(tier>=3?4.6:3).setAlpha(.55);
   this.tweens.add({targets:gl,scale:gl.scale*1.5,alpha:0,duration:420,ease:'Cubic.easeOut',onComplete:()=>gl.destroy()});
   const r=this.add.image(f.x,GROUND-6,'ring-'+f.c.id).setDepth(2).setBlendMode('ADD')
@@ -1862,9 +1875,9 @@ class FightScene extends Phaser.Scene{
   this.tweens.add({targets:gh,alpha:0,duration:230,onComplete:()=>gh.destroy()})}
  dust(x,n){this.burst.setParticleTint(0xe8d9bd);this.burst.explode(n||8,x,GROUND-4)}
  feedback(tier,x,y,dmg,crit,dir,key){
-  const conf=[null,{trauma:.18,stop:.032,parts:8,sparks:6,shake:80},
-   {trauma:.46,stop:.072,parts:18,sparks:14,shake:165},
-   {trauma:.88,stop:.13,parts:38,sparks:28,shake:300}][tier];
+  const conf=[null,{trauma:.2,stop:.042,parts:12,sparks:9,shake:90},
+   {trauma:.5,stop:.095,parts:24,sparks:18,shake:180},
+   {trauma:.92,stop:.15,parts:46,sparks:34,shake:320}][tier];
   if(shakeOn)this.cameras.main.shake(conf.shake,.004+conf.trauma*.012);
   if(conf.stop)this.hitStop(conf.stop);
   const col=crit?'gold':(key||'gold');const pcol=crit?0xffe45e:0xffc46b;
@@ -1872,12 +1885,14 @@ class FightScene extends Phaser.Scene{
    .setScale(tier>=3?3.4:2.2).setAlpha(.5);
   this.tweens.add({targets:bg,scale:bg.scale*1.6,alpha:0,duration:300,onComplete:()=>bg.destroy()});
   this.slashFx(x,y,dir,tier,col);
-  if(tier>=2){const st=this.add.image(x,y,'star-'+col).setDepth(10).setAlpha(.9)
-    .setScale(.3).setAngle(Math.random()*60);
-   this.tweens.add({targets:st,scale:tier>=3?1.7:1.15,angle:st.angle+dir*50,alpha:0,
-    duration:280,ease:'Cubic.easeOut',onComplete:()=>st.destroy()});
-   this.ringFx(x,y,tier,col,false)}
-  this.burst.setParticleTint(pcol);this.burst.explode(conf.parts,x,y);
+  {const st=this.add.image(x,y,'star-'+col).setDepth(10).setAlpha(.95)
+    .setScale(.25).setAngle(Math.random()*60);
+   this.tweens.add({targets:st,scale:tier>=3?1.8:(tier===2?1.25:.8),angle:st.angle+dir*55,alpha:0,
+    duration:tier>=2?280:190,ease:'Cubic.easeOut',onComplete:()=>st.destroy()});
+   if(tier>=2)this.ringFx(x,y,tier,col,false)}
+  this.burst.setParticleTint(pcol);
+  this.burst.setEmitterAngle({min:dir>0?-70:110,max:dir>0?70:250}); /* 粒子朝击退方向喷 */
+  this.burst.explode(conf.parts,x,y);
   this.sparks.setParticleTint(pcol);
   this.sparks.setEmitterAngle({min:dir>0?-55:125,max:dir>0?55:235});
   this.sparks.explode(conf.sparks,x,y);
@@ -1903,10 +1918,10 @@ class FightScene extends Phaser.Scene{
   const fwd=f.dir>0?R:L,back=f.dir>0?L:R;
   if(this.held.block||(this.keys.S.isDown&&!(FIGHT&&FIGHT.mode==='dungeon')))return 'down';
   if(fwd)return 'fwd';if(back)return 'back';return null}
- moveTag(f,txt){const t=this.add.text(f.x,f.bottom-380,txt,
+ moveTag(f,txt){const t=this.add.text(f.x,f.bottom-318,txt,
    {fontSize:'34px',fontStyle:'bold',fontFamily:'Courier New,monospace',color:'#ffe45e',stroke:'#7a2400',strokeThickness:6})
    .setOrigin(.5).setDepth(22).setScale(.5);
-  this.tweens.add({targets:t,scale:1,y:f.bottom-440,alpha:0,duration:750,
+  this.tweens.add({targets:t,scale:1,y:f.bottom-372,alpha:0,duration:750,
    ease:'Back.easeOut',onComplete:()=>t.destroy()})}
  playerRanged(){if(this.P&&!this.tryRanged(this.P,this.E))this.bufferInput('ranged')}
  tryRanged(f,opp){ /* 远攻: 气弹;前+远攻三连,下+远攻贴地波,空中斜下 */
@@ -1918,7 +1933,7 @@ class FightScene extends Phaser.Scene{
   if(mod)this.moveTag(f,mod==='fwd'?'前+远攻 · 三连气弹':mod==='down'?'下+远攻 · 贴地波':'空中远攻');
   const fire=()=>{if(f.dead||!f.bodyObj.body)return;f.setPose('punchL',true);this.ghost(f);
    this.spawnProjectile(f,opp,f.c.color,(mod==='fwd'?4.2:6.5)*(traitOf(f).rangedMul||1),0,
-    {y:mod==='down'?f.bottom-55:(f.airborne?f.bottom-230:f.bottom-190),
+    {y:mod==='down'?f.bottom-55:(f.airborne?f.bottom-186:f.bottom-152),
      speed:mod==='down'?620:860})};
   fire(); /* 首发当帧出弹 */
   for(let i=1;i<shots;i++)this.time.delayedCall(i*150,fire);
@@ -1936,13 +1951,13 @@ class FightScene extends Phaser.Scene{
   skillTag(partner,'援助 · '+partner.name+'「'+partner.skill+'」',f.isPlayer);
   const dir=f.dir,x0=clamp(f.x-dir*220,WORLD_L,WORLD_R);
   const sp=this.add.sprite(x0,GROUND,partner.id+'-idle').setOrigin(.5,1).setDepth(5)
-   .setFlipX(dir<0);sp.setDisplaySize(96*3.4,72*3.4);
-  const sh=this.add.ellipse(x0,GROUND+16,190,34,0x000000,.35).setDepth(2);
+   .setFlipX(dir<0);sp.setDisplaySize(96*2.45,72*2.45);
+  const sh=this.add.ellipse(x0,GROUND+16,152,28,0x000000,.35).setDepth(2);
   this.ghost(f);
   this.tweens.add({targets:[sp,sh],x:clamp(opp.x-dir*190,WORLD_L,WORLD_R),duration:300,
    ease:'Cubic.easeIn',onUpdate:()=>{sp.setTexture(partner.id+'-walk')},
    onComplete:()=>{sp.setTexture(partner.id+'-punch');
-    this.slashFx(opp.x,opp.bottom-190,dir,2,partner.id);
+    this.slashFx(opp.x,opp.bottom-152,dir,2,partner.id);
     if(!opp.dead)this.applyDamage(f,opp,9*f.c.atk*(f.isPlayer?(ASSIST_MUL[partner.id]||1):1),2,false,{kb:460,launch:-260});
     this.time.delayedCall(240,()=>{sp.setTexture(partner.id+'-jump');
      this.tweens.add({targets:[sp,sh],x:x0,y:'-=260',alpha:0,duration:340,
@@ -1967,16 +1982,18 @@ class FightScene extends Phaser.Scene{
   const dashCancel=f.state==='attack'&&(f.hitDone||f.stateT*60>=(f.move?f.move.startup+f.move.active:99));
   if(!this.canAct(f)&&!dashCancel){this.bufferInput('dash');return} /* 命中/收招冲刺取消,挥空也能拉开 */
   const dir=d||(this.held.left?-1:(this.held.right?1:f.dir));
-  f.dashT=.17;f.dashCd=.48*(traitOf(f).dashCdMul||1);f.dir=dir;f.state='idle';f.setPose('walk');
-  f.bodyObj.body.setVelocityX(dir*860);f.squash(1.28,.74,190);SFX.swing();this.ghost(f)}
+  f.dashT=.17;f.dashCd=.44*(traitOf(f).dashCdMul||1);f.dir=dir;f.state='idle';f.setPose('walk');
+  f.bodyObj.body.setVelocityX(dir*930);f.squash(1.28,.74,190);SFX.swing();this.ghost(f)}
  tryAttack(f,opp,k){
   if(!this.fighting||this.roundOver||f.dead)return false;
   if(f.state==='attack'){
-   /* 命中取消(long-cancel):轻击命中可取消重击/飞脚,重击命中可取消技能(见trySkill) */
-   if(f.hitDone&&k!==f.moveKey&&(f.moveKey==='light'||k==='kick')){f.state='idle'}
-   else{f.buffered=k;f.bufferT=.30;f.bufferedMod=this.dirMod(f);return true}} /* 前摇期也缓冲 */
+   /* 命中取消:轻击命中可取消重击/飞脚;轻击/飞脚收招期挥空也可取消接招(流畅连段),重击收招保留破绽 */
+   const inRecover=f.move&&f.stateT*60>=f.move.startup+f.move.active;
+   if((f.hitDone&&k!==f.moveKey&&(f.moveKey==='light'||k==='kick'))||
+      (inRecover&&(f.moveKey==='light'||f.moveKey==='kick'))){f.state='idle'}
+   else{f.buffered=k;f.bufferT=.38;f.bufferedMod=this.dirMod(f);return true}} /* 前摇期也缓冲 */
   if(!this.canAct(f)){if(f.isPlayer&&this.fighting&&!f.dead){
-    f.buffered=k;f.bufferT=.30;f.bufferedMod=this.dirMod(f);return true}return false}
+    f.buffered=k;f.bufferT=.38;f.bufferedMod=this.dirMod(f);return true}return false}
   f.atkId++;f.hitDone=false;
   f.face(opp);f.state='attack';f.stateT=0;f.moveKey=k;f.move={...MOVES[k]};f.hitDone=false;f.fxDone=false;
   f.chain=k==='light'?(f.chain%3)+1:0;
@@ -2043,16 +2060,16 @@ class FightScene extends Phaser.Scene{
     this.parryText.setText(def.isPlayer?'精准格挡! 反击!':'对手精准格挡!').setAlpha(1)
      .setScale(.6);this.tweens.add({targets:this.parryText,scale:1.08,alpha:0,
      duration:820,ease:'Back.easeOut'});
-    this.ringFx(def.x+def.dir*70,def.bottom-180,3,'blue',false);
-    this.slashFx(def.x+def.dir*85,def.bottom-180,def.dir,2,'gold',0);
+    this.ringFx(def.x+def.dir*70,def.bottom-146,3,'blue',false);
+    this.slashFx(def.x+def.dir*85,def.bottom-146,def.dir,2,'gold',0);
     if(def.isPlayer&&this.mechStats){this.mechStats.parry++;grantAch('parry1')}
     def.bodyObj.body.setVelocityX(-def.dir*120)}
    else{/* 普通格挡: 削血+积攒破防槽(重击积攒多),持续格挡会被破防 */
     dmg*=(opts.heavy?.2:.07)*(dtr.chipMul||1);SFX.block();
     def.guard+=clamp(9+rawDmg*1.15,11,38)*(opts.heavy?1.35:1)*(dtr.guardMul||1);def.guardIdleT=0;
     def.blockstunT=Math.max(def.blockstunT,opts.heavy?.34:.16);
-    this.slashFx(def.x+def.dir*78,def.bottom-175,def.dir,opts.heavy?2:1,'blue',0);
-    this.ringFx(def.x+def.dir*60,def.bottom-175,opts.heavy?2:1,'blue',false);
+    this.slashFx(def.x+def.dir*78,def.bottom-142,def.dir,opts.heavy?2:1,'blue',0);
+    this.ringFx(def.x+def.dir*60,def.bottom-142,opts.heavy?2:1,'blue',false);
     def.bodyObj.body.setVelocityX(att.dir*(opts.heavy?560:200))}}
   if(def.shield>0&&!blocked){const absorbed=Math.min(def.shield,dmg);def.shield-=absorbed;dmg-=absorbed;
    if(def.c.id==='dan'&&absorbed>0&&!opts.noReflect)this.applyDamage(def,att,absorbed*.5,1,false,{noReflect:true})}
@@ -2083,15 +2100,17 @@ class FightScene extends Phaser.Scene{
    for(const m of[...this.minions]){if(m.dead)continue;
     if(Math.abs(m.x-def.x)<280&&Math.abs(m.bottom-def.bottom)<260)
      this.applyDamage(att,m,dmg*.45,1,false,{kb:320,noSplash:true,comboScale:true})}}
-  const hx=def.x-att.dir*40,hy=def.bottom-190;
+  const hx=def.x-att.dir*72,hy=def.bottom-152;
   if(armored&&!blocked){ /* 霸体: 吃伤害不硬直,明确提示玩家换重击破霸体 */
    this.feedback(1,hx,hy,dmg,false,att.dir,att.c.id);SFX.block();
    const at=this.add.text(def.x,def.bottom-400,'霸体!',{fontSize:'36px',fontStyle:'bold',fontFamily:'Courier New,monospace',
     color:'#d9a8ff',stroke:'#2a0a3a',strokeThickness:7}).setOrigin(.5).setDepth(22);
    this.tweens.add({targets:at,y:at.y-70,alpha:0,duration:650,onComplete:()=>at.destroy()});
-   this.ringFx(def.x,def.bottom-190,2,'sigma',false)}
+   this.ringFx(def.x,def.bottom-152,2,'sigma',false)}
   else if(!blocked){
    def.setPose('hurt');def.hurtFlash=.12;def.squash(1.18,.82,190);
+   def.hitShakeT=tier>=3?.18:(tier===2?.14:.1); /* 受击抖动 */
+   if(att.bodyObj.body&&!att.airborne)att.bodyObj.body.setVelocityX(att.vx-att.dir*(opts.heavy?95:28)); /* 攻击者反冲,拳拳到肉 */
    def.sprite.setTint(0xffffff);try{def.sprite.setTintMode(Phaser.TintModes.FILL)}catch(e){}
    this.feedback(tier||1,hx,hy,dmg,crit,att.dir,att.c.id);SFX[tier>=2?'heavy':'hit']();
    if(opts.heavy){def.kbT=.38;this.ringFx(hx,hy,3,att.c.id,false);this.dust(def.x,18);
@@ -2139,7 +2158,7 @@ class FightScene extends Phaser.Scene{
   if(newPhase<=f.phase)return;f.phase=newPhase;
   f.en=clamp(f.en+35,0,100);f.cd=Math.min(f.cd,.6);f.assistCd=Math.min(f.assistCd,2);
   f.guard=0;f.stun=0; /* 阶段转换清破防,给玩家重新博弈 */
-  this.hitStop(.18);buzz([35,40,70],true);this.auraFx(f,3);this.ringFx(f.x,f.bottom-190,3,'sigma',false);
+  this.hitStop(.18);buzz([35,40,70],true);this.auraFx(f,3);this.ringFx(f.x,f.bottom-152,3,'sigma',false);
   this.cameras.main.shake(280,.015);SFX.ult();
   if(newPhase===2){banner('🔥 BOSS 二阶段 · 狂暴!',1300,62);
    this.moveTag(f,'攻速/伤害提升 · 新招式表 · 召唤小怪!');
@@ -2161,7 +2180,7 @@ class FightScene extends Phaser.Scene{
   if(def.isPlayer)buzz([45,40,75],true);
   def.hitstunT=1.6;def.blocking=false;def.setPose('hurt',true);
   this.moveTag(def,'💫 破防! 眩晕');SFX.guardBreak();
-  this.ringFx(def.x,def.bottom-190,3,'gold',false);
+  this.ringFx(def.x,def.bottom-152,3,'gold',false);
   this.burst.setParticleTint(0xffe45e);this.burst.explode(22,def.x,def.bottom-300);
   if(att&&!att.dead)att.en=clamp(att.en+15,0,100);
   if(att&&att.isPlayer&&this.mechStats){this.mechStats.guardBreak++;grantAch('guardBreak')}
@@ -2204,10 +2223,10 @@ class FightScene extends Phaser.Scene{
   if(f.isPlayer&&this.mechStats)this.mechStats.items++;
   if(it.type==='bun'){const heal=Math.min(18,f.maxhp-f.hp);f.hp+=heal;
    this.moveTag(f,'包子 +'+Math.round(heal)+'血');SFX.pickup();
-   this.burst.setParticleTint(0xffc2dd);this.burst.explode(14,f.x,f.bottom-200)}
+   this.burst.setParticleTint(0xffc2dd);this.burst.explode(14,f.x,f.bottom-132)}
   else if(it.type==='bell'){f.en=clamp(f.en+35,0,100);
    this.moveTag(f,'金铃 +35能量');SFX.pickup();
-   this.ringFx(f.x,f.bottom-190,2,'gold',false)}
+   this.ringFx(f.x,f.bottom-152,2,'gold',false)}
   else{/* 爆竹: 触碰引爆,半径内双方都炸(可引对手踩) */
    this.moveTag(f,'💥 爆竹炸了!');SFX.boom();
    this.ringFx(it.x,GROUND-60,3,'gold',false);this.dust(it.x,24);
@@ -2312,11 +2331,11 @@ class FightScene extends Phaser.Scene{
   if(!f||f.dead||this.roundOver||f.invulnT>0)return 0;
   let dmg=amount;
   if(f.blocking&&!f.airborne&&f.stun<=0){dmg=amount*.3;f.guard+=26;f.guardIdleT=0;
-   SFX.block();this.ringFx(f.x+ f.dir*60,f.bottom-175,2,'blue',false)}
+   SFX.block();this.ringFx(f.x+ f.dir*60,f.bottom-142,2,'blue',false)}
   else{f.stun=Math.max(f.stun,stun||0);f.state='hitstun';f.stateT=0;
    f.hitstunT=Math.max(f.hitstunT||0,.4);f.knockdown=true;f.setPose('hurt',true)}
   f.hp-=dmg;this.moveTag(f,label+' -'+Math.round(dmg));
-  this.feedback(2,f.x,f.bottom-190,dmg,false,kbDir||1,'gold');
+  this.feedback(2,f.x,f.bottom-152,dmg,false,kbDir||1,'gold');
   f.bodyObj.body.setVelocityX((kbDir||1)*420);
   if(f.isPlayer){if(this.mechStats)this.mechStats.hazardHits++;
    if(this.combo>0){this.combo=0;this._gradeShown='D';this.comboText.setAlpha(0);
@@ -2341,8 +2360,8 @@ class FightScene extends Phaser.Scene{
  leaderDie(att,def){ /* 刷图房间头目倒下不结束回合,清完小怪才开门 */
   if(def.dead)return;def.hp=0;def.dead=true;def.marker.setVisible(false);
   this.moveTag(def,'头目击破! 清完小怪开门');SFX.ko();buzz([35,40,70],true);
-  this.burst.setParticleTint(0xffd23e);this.burst.explode(38,def.x,def.bottom-180);
-  this.ringFx(def.x,def.bottom-180,3,'gold',false);
+  this.burst.setParticleTint(0xffd23e);this.burst.explode(38,def.x,def.bottom-146);
+  this.ringFx(def.x,def.bottom-146,3,'gold',false);
   this.dropLaugh=(this.dropLaugh||0)+15;
   def.sprite.setTint(0x999999);
   this.tweens.add({targets:def.sprite,angle:72,alpha:.25,duration:620,ease:'Bounce.easeOut'});
@@ -2535,8 +2554,8 @@ class FightScene extends Phaser.Scene{
   const elite=m.isElite;
   this.moveTag(m,elite?'精英击破! ◆+25':'小怪击破! ◆+3');SFX.ko();
   this.burst.setParticleTint(elite?0xffd23e:0xffb36b);
-  this.burst.explode(elite?42:26,m.x,m.bottom-160);
-  this.ringFx(m.x,m.bottom-160,elite?3:2,'gold',false);
+  this.burst.explode(elite?42:26,m.x,m.bottom-132);
+  this.ringFx(m.x,m.bottom-132,elite?3:2,'gold',false);
   this.dropLaugh=(this.dropLaugh||0)+(elite?25:3);
   SAVE.stats.minionKills=(SAVE.stats.minionKills||0)+1;
   if(SAVE.stats.minionKills>=10)grantAch('minion10');
@@ -2570,7 +2589,7 @@ class FightScene extends Phaser.Scene{
   loser.setPose('hurt');loser.bodyObj.body.setVelocity(winner.dir*620,-760);
   loser.sprite.setTint(0x999999);
   this.tweens.add({targets:loser.sprite,angle:winner.dir*78,duration:620,ease:'Bounce.easeOut'});
-  this.feedback(3,loser.x,loser.bottom-180,0,true,winner.dir);SFX.ko();
+  this.feedback(3,loser.x,loser.bottom-146,0,true,winner.dir);SFX.ko();
   buzz(winner.isPlayer?[55,45,110]:[80,55,140],true);
   banner('K.O.!',1500);document.body.classList.remove('ult');
   this.lastWinner=winner;this.restoreTime();
@@ -2594,11 +2613,11 @@ class FightScene extends Phaser.Scene{
   const later=(ms,fn)=>this.time.delayedCall(ms,()=>{
    if(w.bodyObj.body&&!w.dead&&this.roundOver)fn()});
   if(id==='wa'){w.setPose('laugh',true);stopLaugh(); /* 胜利动作像素捧腹,不播大笑原声 */
-   for(let i=0;i<5;i++)later(i*220,()=>this.ringFx(w.x+dir*50,w.bottom-190,2,'wa',false))}
+   for(let i=0;i<5;i++)later(i*220,()=>this.ringFx(w.x+dir*50,w.bottom-152,2,'wa',false))}
   else if(id==='mao'){for(let i=0;i<6;i++)later(i*170,()=>{ /* 猫爪连挠庆祝 */
     w.setPose(i%2?'kick':'punchL2',true);w.bodyObj.body.setVelocityY(i%2?-520:-260);this.ghost(w)})}
   else if(id==='tu'){w.setPose('jump',true);w.bodyObj.body.setVelocityY(-1150); /* 高跳飞踢定格 */
-   later(420,()=>{w.setPose('kick',true);this.slashFx(w.x+dir*120,w.bottom-200,dir,3,'tu',-40)});
+   later(420,()=>{w.setPose('kick',true);this.slashFx(w.x+dir*120,w.bottom-132,dir,3,'tu',-40)});
    later(900,()=>{w.setPose('crouch',true);this.dust(w.x,14)})}
   else if(id==='zhu'){w.setPose('crouch',true);w.squash(1.36,.64,300); /* 压顶庆祝砸地 */
    later(320,()=>{w.setPose('jump',true);w.bodyObj.body.setVelocityY(-900)});
@@ -2606,11 +2625,11 @@ class FightScene extends Phaser.Scene{
     this.dust(w.x,34);this.cameras.main.shake(220,.012)})}
   else if(id==='sigma'){w.setPose('ult',true); /* 肌肉秀+紫电环 */
    for(let i=0;i<3;i++)later(i*320,()=>{w.squash(.88,1.16,280);this.auraFx(w,3);
-    this.ringFx(w.x,w.bottom-190,2,'sigma',false)})}
+    this.ringFx(w.x,w.bottom-152,2,'sigma',false)})}
   else if(id==='dan'){w.winSpin=true; /* 蛋壳旋转 */
    this.tweens.add({targets:w.sprite,angle:dir*720,duration:1000,ease:'Cubic.easeOut',
     onComplete:()=>{w.winSpin=false;w.sprite.angle=0}});
-   for(let i=0;i<4;i++)later(i*240,()=>this.ringFx(w.x,w.bottom-170,2,'dan',false))}
+   for(let i=0;i<4;i++)later(i*240,()=>this.ringFx(w.x,w.bottom-138,2,'dan',false))}
   else if(id==='gou'){for(let i=0;i<4;i++)later(i*260,()=>{ /* 来回拆家狂奔 */
     w.dir=i%2?-dir:dir;w.setPose('walk',true);
     w.bodyObj.body.setVelocity(w.dir*720,-420);this.ghost(w)})}
@@ -2621,7 +2640,7 @@ class FightScene extends Phaser.Scene{
   else if(id==='shu'){for(let i=0;i<5;i++)later(i*200,()=>{ /* 影分身残影窜动 */
     w.bodyObj.x=clamp(w.x+(i%2?-190:190),WORLD_L,WORLD_R);w.setPose(i%2?'crouch':'punchL',true);
     this.ghost(w);this.burst.setParticleTint(0xff8a8a);
-    this.burst.explode(8,w.x,w.bottom-170)})}
+    this.burst.explode(8,w.x,w.bottom-138)})}
   else if(id==='cha'){for(let i=0;i<6;i++)later(i*170,()=>{ /* 珍珠雨庆祝 */
     w.setPose(i%2?'ult':'jump',true);if(i%2)w.bodyObj.body.setVelocityY(-520);
     this.burst.setParticleTint(0xd9a05a);this.burst.explode(14,w.x,w.bottom-300)})}
@@ -2692,7 +2711,7 @@ class FightScene extends Phaser.Scene{
    if(this.roundOver||f.dead||!f.bodyObj.body||!opp.bodyObj.body)return;fn()});
   if(id==='wa'){ /* 像素捧腹大笑逐帧,笑波一圈圈扩散后发射 */
    f.setPose('laugh',true);
-   for(let i=0;i<3;i++)later(i*160,()=>this.ringFx(f.x+dir*60,f.bottom-190,2,'wa',false));
+   for(let i=0;i<3;i++)later(i*160,()=>this.ringFx(f.x+dir*60,f.bottom-152,2,'wa',false));
    later(480,()=>this.spawnProjectile(f,opp,0xffd23e,9,0));dur=760}
   else if(id==='sigma'){ /* 沉身蓄力→砸地,紫电贴地窜出 */
    f.setPose('crouch',true);f.squash(1.3,.7,320);
@@ -2704,8 +2723,8 @@ class FightScene extends Phaser.Scene{
    this.tweens.add({targets:f.sprite,angle:dir*360,duration:540,ease:'Cubic.easeOut',
     onComplete:()=>{f.winSpin=false;f.sprite.angle=0}});
    for(let i=0;i<3;i++)later(i*180,()=>{f.setPose(i%2?'crouch':'ult',true);
-    this.ringFx(f.x,f.bottom-170,2,'dan',false)});
-   this.feedback(1,f.x,f.bottom-200,0,false,dir);dur=700}
+    this.ringFx(f.x,f.bottom-138,2,'dan',false)});
+   this.feedback(1,f.x,f.bottom-132,0,false,dir);dur=700}
   else if(id==='yunduo'){ /* 飘上云端,乌云在对手头顶落雷三道+回血护盾 */
    f.setPose('ult',true);f.bodyObj.body.setVelocityY(-620);f.squash(.86,1.18,300);
    f.hp=clamp(f.hp+14,0,f.maxhp);f.shield=16;this.drawHud();
@@ -2731,7 +2750,7 @@ class FightScene extends Phaser.Scene{
   else if(id==='tu'){ /* 高跳→斜下月牙飞踢,暴击 */
    f.setPose('jump',true);f.bodyObj.body.setVelocity(dir*300,-1080);
    later(380,()=>{f.setPose('kick',true);f.bodyObj.body.setVelocity(dir*920,640);this.ghost(f);
-    this.slashFx(f.x+dir*110,f.bottom-170,dir,2,'tu',-45)});
+    this.slashFx(f.x+dir*110,f.bottom-138,dir,2,'tu',-45)});
    later(560,()=>{const crit=Math.random()<.55;
     if(this.skillInRange(f,opp,520))this.applyDamage(f,opp,13*f.c.atk*(crit?1.7:1),crit?3:2,crit,{kb:480,launch:-300})});
    dur=860}
@@ -2739,16 +2758,16 @@ class FightScene extends Phaser.Scene{
    const seq=[['jump',-560],['punchL',-120],['kick',-380]];
    seq.forEach(([pose,vy],i)=>later(i*190,()=>{
     f.setPose(pose,true);f.bodyObj.body.setVelocity(dir*800,vy);this.ghost(f);
-    this.slashFx(opp.x,opp.bottom-180,dir,1,'gou');
+    this.slashFx(opp.x,opp.bottom-146,dir,1,'gou');
     const dealt=this.skillInRange(f,opp,460)?this.applyDamage(f,opp,4.8*f.c.atk,1,false,{kb:i===2?420:180,launch:i===2?-320:0}):0;
     if(dealt>0){f.hp=clamp(f.hp+dealt*.45,0,f.maxhp);this.drawHud()}}));
    dur=820}
   else if(id==='shu'){ /* 残影消失→绕后背刺偷能量 */
    f.setPose('crouch',true);this.ghost(f);this.burst.setParticleTint(0xff8a8a);
-   this.burst.explode(16,f.x,f.bottom-170);
+   this.burst.explode(16,f.x,f.bottom-138);
    later(240,()=>{f.bodyObj.x=clamp(opp.x-opp.dir*185,WORLD_L,WORLD_R);f.face(opp);
     f.setPose('punchL',true);this.ghost(f);
-    this.slashFx(opp.x,opp.bottom-190,f.dir,2,'shu',-25);
+    this.slashFx(opp.x,opp.bottom-152,f.dir,2,'shu',-25);
     const dealt=this.applyDamage(f,opp,8.5*f.c.atk,2,true,{kb:380,launch:-220});
     if(dealt>0){const steal=Math.min(16,opp.en);opp.en-=steal;
      f.en=clamp(f.en+steal,0,100);this.drawHud()}});
@@ -2756,7 +2775,7 @@ class FightScene extends Phaser.Scene{
   else if(id==='cha'){ /* 珍珠连珠炮: 三发珍珠弹连射 */
    f.setPose('punchH',true);
    for(let i=0;i<3;i++)later(i*170,()=>{f.setPose(i%2?'punch':'punchH',true);
-    this.spawnProjectile(f,opp,0xd9a05a,5.2,0,{speed:820,y:f.bottom-170-i*26})});
+    this.spawnProjectile(f,opp,0xd9a05a,5.2,0,{speed:820,y:f.bottom-138-i*26})});
    dur=760}
   else if(id==='dou'){ /* 藤蔓缠绕: 定身+护盾回血 */
    f.setPose('ult',true);f.shield=26;f.hp=clamp(f.hp+10,0,f.maxhp);this.drawHud();
@@ -2767,20 +2786,20 @@ class FightScene extends Phaser.Scene{
   else if(id==='ji'){ /* 金羽旋风: 旋转升空扇刃连斩 */
    f.bodyObj.body.setVelocity(dir*520,-760);
    for(let i=0;i<5;i++)later(i*130,()=>{f.setPose(i%2?'kick':'punchL2',true);this.ghost(f);
-    this.slashFx(f.x+dir*120,f.bottom-190,dir,2,'ji',i%2?-50:40);
+    this.slashFx(f.x+dir*120,f.bottom-152,dir,2,'ji',i%2?-50:40);
     if(this.skillInRange(f,opp,360))this.applyDamage(f,opp,3.2*f.c.atk,1,false,{kb:200,launch:-160})});
    dur=900}
   else if(id==='ping'){ /* 牛奶喷射: 持续喷射击退 */
    f.setPose('punchH',true);
    for(let i=0;i<4;i++)later(i*150,()=>{f.setPose(i%2?'punch':'punchH',true);
     this.burst.setParticleTint(0xffffff);
-    this.burst.explode(12,f.x+dir*(120+i*55),f.bottom-190);
+    this.burst.explode(12,f.x+dir*(120+i*55),f.bottom-152);
     if(this.skillInRange(f,opp,500))this.applyDamage(f,opp,3.6*f.c.atk,1,false,{kb:430})});
    dur=820}
   this.time.delayedCall(dur,()=>{if(f.bodyObj.body&&f.state==='skill'){f.state='idle';f.setPose('idle')}});
   return true}
  spawnProjectile(f,opp,color,dmg,stun,opts){opts=opts||{};
-  const o=this.add.circle(f.x+f.dir*90,(opts.y||f.bottom-190)+(f.lane||0),30,color,.95).setDepth(6)
+  const o=this.add.circle(f.x+f.dir*90,(opts.y||f.bottom-152)+(f.lane||0),30,color,.95).setDepth(6)
    .setStrokeStyle(5,0xffffff,.9);
   this.physics.add.existing(o);o.body.setAllowGravity(false);o.body.setVelocityX(f.dir*(opts.speed||760));
   this.tweens.add({targets:o,scale:1.3,duration:150,yoyo:true,repeat:-1});const halo=this.add.image(o.x,o.y,'glow-'+f.c.id).setDepth(5).setBlendMode('ADD').setScale(2.2);o._halo=halo;
@@ -2803,21 +2822,21 @@ class FightScene extends Phaser.Scene{
    if(this.roundOver||f.dead||opp.dead||!f.bodyObj.body||!opp.bodyObj.body)return;
    if(f.c.id==='wa'){ /* 奶蛙大招: 本体像素捧腹逐帧连贯播(不重置/不缩放贴图),笑波环+哈哈飘字 */
     if(f.pose!=='laugh')f.setPose('laugh',true);
-    this.ringFx(f.x+f.dir*55,f.bottom-185,i%3===2?3:2,'wa',false);
-    this.ringFx(opp.x,opp.bottom-190,2,'wa',false);
+    this.ringFx(f.x+f.dir*55,f.bottom-148,i%3===2?3:2,'wa',false);
+    this.ringFx(opp.x,opp.bottom-152,2,'wa',false);
     const ha=this.add.text(f.x+f.dir*(90+Math.random()*70),f.bottom-330-Math.random()*60,
      ['哈!','哈哈!','哈哈哈!'][i%3],{fontSize:(34+i*3)+'px',fontStyle:'bold',fontFamily:'Courier New,monospace',color:'#ffe45e',
      stroke:'#7a2400',strokeThickness:6}).setOrigin(.5).setDepth(22).setScale(.4).setAngle(f.dir*-8);
     this.tweens.add({targets:ha,scale:1.15,y:ha.y-95,alpha:0,duration:720,ease:'Back.easeOut',
      onComplete:()=>ha.destroy()});
-    this.burst.setParticleTint(0xffd23e);this.burst.explode(10,f.x+f.dir*60,f.bottom-185);
+    this.burst.setParticleTint(0xffd23e);this.burst.explode(10,f.x+f.dir*60,f.bottom-148);
    }else{f.setPose(i%2?'kick':'punch');f.squash(1.15,.88,140)}
-   this.ghost(f);this.slashFx(opp.x,opp.bottom-190,f.dir,i%3===2?3:2,f.c.id);
+   this.ghost(f);this.slashFx(opp.x,opp.bottom-152,f.dir,i%3===2?3:2,f.c.id);
    /* 动作特效: 速度线火花沿打击方向喷射,每三连主题冲击环 */
    this.sparks.setParticleTint(f.c.color);
    this.sparks.setEmitterAngle({min:f.dir>0?-38:142,max:f.dir>0?38:218});
-   this.sparks.explode(i===hits-1?30:13,opp.x,opp.bottom-190);
-   if(i%3===2)this.ringFx(opp.x,opp.bottom-190,2,f.c.id,false);
+   this.sparks.explode(i===hits-1?30:13,opp.x,opp.bottom-152);
+   if(i%3===2)this.ringFx(opp.x,opp.bottom-152,2,f.c.id,false);
    if(Math.abs(opp.x-f.x)>560){if(i===0)this.moveTag(f,'必杀打空! 先贴身再放');return}
    this.applyDamage(f,opp,4.4*f.c.atk*(1-i*.055),i===hits-1?3:2,i===hits-1,
     {kb:i===hits-1?760:180,launch:i===hits-1?-680:0,unblockable:i===hits-1,
@@ -3038,10 +3057,12 @@ class FightScene extends Phaser.Scene{
     const remain=alive+(this.roomRemaining||0)+this.waveQueue.length+(E.dead?0:1);
     this.mechText.setText('刷图房间 '+((FIGHT.room||0)+1)+'/'+FIGHT.rooms+' · 剩余敌人 '+remain+' · 斜方向纵深·上跳下防').setAlpha(1)}
    if(P.dashT>0){P.dashT-=rawDt;P.ghostT-=rawDt;
-    if(P.ghostT<=0){P.ghostT=.045;this.ghost(P)}
+    if(P.ghostT<=0){P.ghostT=.03;this.ghost(P)}
     if(P.dashT<=0)b.setVelocityX(clamp(P.vx,-maxV,maxV))}
    else if(this.canAct(P)&&!P.blocking){
-    if(move){const turn=(P.vx*move<0)?(this.hazardKind==='slip'?1.25:1.9):1;
+    if(move){P._stepDustT-=rawDt;
+     if(!P.airborne&&Math.abs(P.vx)<110&&P._stepDustT<=0){P._stepDustT=.22;this.dust(P.x-move*46,5)}
+     const turn=(P.vx*move<0)?(this.hazardKind==='slip'?1.25:1.9):1;
      const acc=(P.airborne?3900:(this.hazardKind==='slip'?3300:5600))*turn;
      b.setVelocityX(clamp(P.vx+move*acc*rawDt,-maxV,maxV))}
     else if(!P.airborne)b.setVelocityX(P.vx*Math.pow(
@@ -3056,12 +3077,12 @@ class FightScene extends Phaser.Scene{
    if(P.airborne&&b.velocity.y<-380&&!jumpHeld&&!P.jumpCut){P.jumpCut=true;b.setVelocityY(b.velocity.y*.42)}
   }
   /* 软推挤: 重叠时各退一半;冲刺/跳跃可穿越对方(交叉位) */
-  if(Math.abs(P.x-E.x)<88&&Math.abs(P.bottom-E.bottom)<150&&Math.abs((P.lane||0)-(E.lane||0))<62&&P.dashT<=0&&E.dashT<=0&&!P.dead&&!E.dead){
-   const push=(88-Math.abs(P.x-E.x))/2*(P.x<E.x?-1:1);
+  if(Math.abs(P.x-E.x)<72&&Math.abs(P.bottom-E.bottom)<150&&Math.abs((P.lane||0)-(E.lane||0))<62&&P.dashT<=0&&E.dashT<=0&&!P.dead&&!E.dead){
+   const push=(72-Math.abs(P.x-E.x))/2*(P.x<E.x?-1:1);
    P.bodyObj.x+=push;E.bodyObj.x-=push}
   for(const m of this.minions){if(m.dead)continue;
-   if(Math.abs(P.x-m.x)<76&&Math.abs(P.bottom-m.bottom)<140&&Math.abs((P.lane||0)-(m.lane||0))<56&&P.dashT<=0&&!P.dead){
-    const push=(76-Math.abs(P.x-m.x))/2*(P.x<m.x?-1:1);P.bodyObj.x+=push;m.bodyObj.x-=push}}
+   if(Math.abs(P.x-m.x)<62&&Math.abs(P.bottom-m.bottom)<140&&Math.abs((P.lane||0)-(m.lane||0))<56&&P.dashT<=0&&!P.dead){
+    const push=(62-Math.abs(P.x-m.x))/2*(P.x<m.x?-1:1);P.bodyObj.x+=push;m.bodyObj.x-=push}}
   if(!(FIGHT&&FIGHT.mode==='training'&&trainDummy!=='ai'))this.aiControl(E,P,dt);
   this.updateItems(rawDt);this.updateWarnings(rawDt);this.updateHazards(rawDt);this.updateWaves(rawDt);this.updateMinions(rawDt);this.updateCamera(rawDt);
   if(this.inputQueue&&this.inputQueue.length){const now=performance.now();
@@ -3095,6 +3116,9 @@ class FightScene extends Phaser.Scene{
    else{f.blockHoldT=0;f.guardIdleT+=rawDt;
     if(f.guardIdleT>.9)f.guard=Math.max(0,f.guard-8*rawDt)} /* 破防槽自然衰减 */
    f.rangedCd=Math.max(0,f.rangedCd-dt);f.assistCd=Math.max(0,f.assistCd-dt);
+   f.hitShakeT=Math.max(0,(f.hitShakeT||0)-rawDt);
+   if(f.bodyObj.body){const vy=f.bodyObj.body.velocity.y; /* 顶点滞空好控落点,下落加速不飘 */
+    f.bodyObj.body.setGravityY(!f.airborne?2300:(vy<-240?2300:(vy<240?1450:3050)))}
    f.blockstunT=Math.max(0,f.blockstunT-dt);
    if(f.comboResetT>0){f.comboResetT-=dt;if(f.comboResetT<=0)f.comboHits=0}
    f.dashCd=Math.max(0,f.dashCd-rawDt);f.coyote=(!f.airborne&&f.bodyObj.body.velocity.y>=-60)?.1:Math.max(0,f.coyote-rawDt);
@@ -3120,7 +3144,7 @@ class FightScene extends Phaser.Scene{
    if(f.state==='attack'&&f.move){
     const fr=f.stateT*60,m=f.move;
     if(!f.fxDone&&fr>=m.startup){f.fxDone=true; /* 出招特效: 轻小快弧/重大弧+冲击环,挥空也看得见区别 */
-     const fx=f.x+f.dir*(f.moveKey==='heavy'?150:120),fy=f.bottom-190;
+     const fx=f.x+f.dir*(f.moveKey==='heavy'?150:120),fy=f.bottom-152;
      this.slashFx(fx,fy,f.dir,m.heavy?3:1,f.c.id,f.moveKey==='kick'?-30:undefined);
      this.ghost(f); /* 出招残影轨迹 */
      this.sparks.setParticleTint(f.c.color);
@@ -3142,7 +3166,7 @@ class FightScene extends Phaser.Scene{
       inRange.forEach((target,i)=>{
        this.applyDamage(f,target,m.dmg*chainMul*f.c.atk*(crit?1.6:1)*(i===0?1:(m.heavy?.9:.72)),
         m.tier,crit&&i===0,
-        {kb:f.chain===3?340:m.kb,hitstun:m.hitstun,heavy:!!m.heavy,comboScale:true,noSplash:true,
+        {kb:f.chain===3?440:m.kb,hitstun:m.hitstun,heavy:!!m.heavy,comboScale:true,noSplash:true,
          launch:m.launch||(f.chain===3?-200:0)})});
       if(f.buffered&&!opp.dead){const b=f.buffered;f.buffered=null;f.state='idle';
        f._useMod=f.bufferedMod;this.tryAttack(f,opp,b)}}}
@@ -3152,9 +3176,11 @@ class FightScene extends Phaser.Scene{
    if(f.state==='hitstun'&&f.stateT>=(f.hitstunT||.3)&&!f.dead){
     f.state='idle';f.setPose('idle')}
    /* 落地挤压 */
-   const wasAir=f._wasAir;f._wasAir=f.airborne;
+   const wasAir=f._wasAir;f._wasAir=f.airborne;if(f.airborne)f._prevVy=f.bodyObj.body.velocity.y;
    if(wasAir&&!f.airborne&&!f.dead){f.squash(1.24,.74,200);f.landT=.07;
-    this.dust(f.x,10);this.ringFx(f.x,GROUND-4,1,'cream',true);
+    const hardLand=(f._prevVy||0)>950;
+    this.dust(f.x,hardLand?20:10);this.ringFx(f.x,GROUND-4,hardLand?2:1,'cream',true);
+    if(hardLand&&shakeOn)this.cameras.main.shake(70,.004);
     if(f.knockdown&&this.fighting&&!this.roundOver){ /* 被击飞落地: 受身窗口 */
      f.techWindowT=.26;
      const pressed=performance.now()-(f.techInputAt||0)<300;
@@ -3167,10 +3193,10 @@ class FightScene extends Phaser.Scene{
    /* 非行动状态地面摩擦: 受击/出招/技能滑行衰减(无drag后必须自理) */
    if(!f.airborne&&f.dashT<=0&&(f.stun>0||f.state==='hitstun'||f.state==='attack'||f.state==='skill'||f.state==='ult')){
     if(f.kbT>0)f.kbT-=rawDt; /* 重击击退滑行更远 */
-    const k=(f.kbT>0?.06:(f.state==='hitstun'?.002:(f.state==='ult'?.0005:.02)))*(this.hazardKind==='slip'?6:1);
+    const k=(f.kbT>0?.06:(f.state==='hitstun'?.014:(f.state==='ult'?.0005:.02)))*(this.hazardKind==='slip'?6:1);
     f.bodyObj.body.setVelocityX(f.vx*Math.pow(k,rawDt));
     if(f.state==='ult'&&Math.abs(opp.x-f.x)<175)f.bodyObj.body.setVelocityX(0)}
-   f.animTick(rawDt);f.sync(time);
+   f.animTick(dt);f.sync(time);
   }
   /* 投射物 */
   for(const p of[...this.projectiles]){p.life-=dt;
@@ -3180,7 +3206,7 @@ class FightScene extends Phaser.Scene{
      .filter(t=>Math.abs(t.x-p.obj.x)<86&&Math.abs((t.bottom-150+(t.lane||0))-p.obj.y)<175)
      .sort((a,b)=>Math.abs(a.x-p.obj.x)-Math.abs(b.x-p.obj.x));
     if(cand.length)pTarget=cand[0]}
-   const hit=Math.abs(pTarget.x-p.obj.x)<86&&Math.abs((pTarget.bottom-170+(pTarget.lane||0))-p.obj.y)<180;
+   const hit=Math.abs(pTarget.x-p.obj.x)<86&&Math.abs((pTarget.bottom-138+(pTarget.lane||0))-p.obj.y)<180;
    if(hit){this.applyDamage(p.att,pTarget,p.dmg*p.att.c.atk,2,false,{kb:460,stun:p.stun,launch:-260,noSplash:true});
     if(p.att.isPlayer)for(const m of[...this.minions]){if(m.dead||m===pTarget)continue;
      if(Math.abs(m.x-p.obj.x)<130)this.applyDamage(p.att,m,p.dmg*p.att.c.atk*.5,1,false,
