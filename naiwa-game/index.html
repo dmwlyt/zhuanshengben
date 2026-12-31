@@ -397,6 +397,51 @@ body.cover-mode #feedPrompt,body.cover-mode #feedGuide{display:none!important}
 body.cover-mode .feedFighter{width:54%}
 body.cover-mode #feedOpp{width:48%;transition:none;transform:scaleX(-1) translate(4%,-104%) rotate(-128deg)}
 body.cover-mode #feedMarkE{opacity:0}
+
+/* ===== 主界面海报 + 二级模式页 =====
+   首屏只做海报:大标题+角色群像+进入游戏;模式/难度/商店收进二级页,不再首屏挤满 */
+#poster{position:absolute;inset:0;z-index:17;display:none;overflow:hidden;cursor:pointer;
+ background:#14081c;font-family:inherit}
+#posterBg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;
+ transform:scale(1.06);filter:saturate(1.12)}
+#posterShade{position:absolute;inset:0;background:
+ linear-gradient(90deg,rgba(20,8,28,.92) 0%,rgba(20,8,28,.62) 38%,rgba(20,8,28,.08) 66%,rgba(20,8,28,.38) 100%),
+ linear-gradient(180deg,rgba(20,8,28,.55) 0%,rgba(20,8,28,0) 34%,rgba(20,8,28,0) 58%,rgba(20,8,28,.92) 100%)}
+#posterScan{position:absolute;inset:0;pointer-events:none;
+ background:repeating-linear-gradient(0deg,rgba(0,0,0,.10) 0 2px,transparent 2px 5px)}
+#posterChars{position:absolute;inset:0;pointer-events:none}
+.posterChar{position:absolute;bottom:64px;object-fit:contain;image-rendering:auto;
+ filter:drop-shadow(0 18px 0 rgba(0,0,0,.38)) drop-shadow(0 0 26px rgba(255,210,62,.28))}
+#posterWa{right:238px;height:560px;z-index:3;animation:posterBounce .72s steps(2) infinite}
+#posterSigma{right:26px;height:500px;z-index:2;transform:scaleX(-1);animation:posterFloat 1.15s steps(3) infinite}
+#posterMao{right:548px;height:438px;z-index:2;animation:posterFloat 1.3s steps(3) infinite reverse}
+#posterZhu{right:716px;height:318px;z-index:1;opacity:.96}
+body.poster-mode #loadPill,body.poster-mode #toast{display:none!important} /* 海报首屏不被加载提示压脸/压按钮,后台照常加载 */
+@keyframes posterBounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+@keyframes posterFloat{0%,100%{margin-bottom:0}50%{margin-bottom:12px}}
+#posterInner{position:absolute;left:64px;top:58px;z-index:5;width:650px;color:#fff3d6}
+#posterKicker{display:inline-block;background:var(--px-red);border:4px solid #14081c;box-shadow:0 6px 0 #000;
+ color:#fff;font-size:22px;font-weight:900;letter-spacing:4px;padding:7px 18px;transform:rotate(-2deg)}
+#posterTitle{margin-top:22px;color:#ffe45e;font-size:104px;line-height:.98;font-weight:900;letter-spacing:4px;
+ text-shadow:6px 6px 0 #a83c12,12px 12px 0 #000}
+#posterTitle span{display:block;color:#fff3d6;font-size:92px}
+#posterSub{margin-top:20px;font-size:30px;font-weight:900;line-height:1.45;text-shadow:3px 3px 0 #000}
+#posterSub b{color:#ffe45e}
+#posterChips{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.posterChip{background:rgba(20,8,28,.86);border:3px solid var(--px-line);box-shadow:0 5px 0 #000;
+ color:#ffe9c9;font-size:19px;font-weight:900;padding:7px 14px}
+#posterActions{position:absolute;left:64px;bottom:58px;z-index:6;display:flex;align-items:center;gap:18px}
+#posterEnter{font-size:42px;letter-spacing:5px;padding:17px 62px;animation:posterPulse .85s steps(2) infinite}
+#posterQuick{font-size:26px;padding:15px 34px}
+@keyframes posterPulse{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+#posterHint{position:absolute;left:68px;bottom:24px;z-index:6;color:#ffe9c9;font-size:17px;font-weight:900;
+ text-shadow:2px 2px 0 #000;opacity:.92}
+#posterInfo{position:absolute;right:34px;top:30px;z-index:6;text-align:right;color:#ffe9c9;
+ font-size:19px;font-weight:900;line-height:1.5;text-shadow:2px 2px 0 #000;
+ background:rgba(20,8,28,.72);border:3px solid rgba(255,233,176,.55);padding:9px 16px}
+#posterInfo b{color:#ffe45e;font-size:25px}
+#menuBackPoster{position:absolute;left:24px;bottom:20px;z-index:3;font-size:19px;padding:8px 22px}
+#menu .ovlHeadNote{color:#ffd98a;font-size:17px;font-weight:900;text-shadow:2px 2px 0 #000}
 </style><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"></head><body>
 <div id="wrap"><div id="stage">
  <div id="game"></div>
@@ -423,6 +468,33 @@ body.cover-mode #feedMarkE{opacity:0}
  </div>
  <div class="ui" id="result"><h2 id="resTitle"></h2><img id="resImg"><p id="resText"></p><div id="resMeta"></div>
   <div><button id="resMain"></button><button id="resHome">主菜单</button></div></div>
+
+ <div id="poster" aria-label="奶家人大乱斗海报主界面">
+  <img id="posterBg" alt="">
+  <div id="posterShade"></div>
+  <div id="posterChars">
+   <img class="posterChar" id="posterZhu" alt="奶猪">
+   <img class="posterChar" id="posterMao" alt="奶猫">
+   <img class="posterChar" id="posterWa" alt="奶蛙捧腹大笑">
+   <img class="posterChar" id="posterSigma" alt="西格玛奶蛙">
+  </div>
+  <div id="posterScan"></div>
+  <div id="posterInner">
+   <div id="posterKicker">像素格斗 · 刷图大乱斗</div>
+   <div id="posterTitle">奶家人<span>大乱斗</span></div>
+   <div id="posterSub">13斗士集结 · 6房间清怪推进<br>捧腹一笑，<b>笑倒全场！</b></div>
+   <div id="posterChips">
+    <span class="posterChip">15关闯关</span><span class="posterChip">小怪精英波次</span>
+    <span class="posterChip">Boss挑战</span><span class="posterChip">默认地狱难度</span>
+   </div>
+  </div>
+  <div id="posterInfo"></div>
+  <div id="posterActions">
+   <button class="pxbtn gold" id="posterEnter">▶ 进入游戏</button>
+   <button class="pxbtn" id="posterQuick">快速开始</button>
+  </div>
+  <div id="posterHint">点任意处进入模式选择 · 横屏游玩更爽</div>
+ </div>
  <div class="ovl" id="menu">
   <div id="menuTop"><div><h1>奶家人大乱斗</h1><div class="sub2" id="menuSub">像素格斗 · 默认地狱难度</div></div>
    <div id="menuInfo"></div></div>
@@ -438,6 +510,7 @@ body.cover-mode #feedMarkE{opacity:0}
    <button class="pxbtn" id="menuLayout">⚙ 布局自定义</button>
    <button class="pxbtn" id="menuControl">🎮 方向:十字键</button>
   </div>
+  <button class="pxbtn" id="menuBackPoster">◀ 海报</button>
  </div>
  <div class="ovl" id="map">
   <div class="ovlHead"><button class="pxbtn" id="mapBack">◀ 主菜单</button><h2>闯关 · 章节地图</h2>
@@ -935,7 +1008,7 @@ function dailyCfg(){const s=todayStr();let h=2166136261;
   cond:['timed45','buff','noassist','enstart','lowhp'][Math.floor(rnd()*5)],
   diff:2+Math.floor(rnd()*2)}}
 /* ---- 屏幕切换 ---- */
-function hideAllScreens(){for(const id of['menu','map','draft','panel'])
+function hideAllScreens(){document.body.classList.remove('poster-mode');for(const id of['poster','menu','map','draft','panel'])
   $(id).style.display='none';
  $('select').style.display='none';$('result').style.display='none';
  syncOrientButtons()} /* 离开开始界面(选角/战斗等)藏换方向按钮 */
@@ -951,6 +1024,20 @@ function setDifficulty(i,announce=true){SAVE.difficulty=clamp(i|0,0,2);bossTier=
  if(announce){SFX.select();buzz(SAVE.difficulty===2?[18,35,28]:14,true);
   toast('全局难度:'+DIFFICULTIES[SAVE.difficulty].name+' · '+DIFFICULTIES[SAVE.difficulty].desc)}}
 let _idlePreload=false;
+function setupPoster(){const set=(id,key)=>{const el=$(id);if(el&&ASSETS[key]&&!el.src)el.src=ASSETS[key]};
+ set('posterBg','bg-newyear');set('posterWa','hd-wa-ult');set('posterSigma','hd-sigma-ult');
+ set('posterMao','hd-mao-ult');set('posterZhu','hd-zhu-ult');
+ const info=$('posterInfo');if(info)info.innerHTML='◆ <b>'+SAVE.laugh+'</b> 笑点<br>闯关 '+clearedCount()+'/15 · ★'+totalStars()+'/45'}
+function showPoster(){stopLaugh();stopBgm();hideAllScreens();
+ if(!_idlePreload&&!window.__feed){_idlePreload=true;
+  setTimeout(()=>{loadPack('fighters').then(()=>loadPack('arenas')).then(()=>setTimeout(()=>loadPack('gallery'),1500))},800)}
+ $('controls').style.display='none';$('tools').style.display='none';
+ $('exitBtn').style.display='none';$('layoutBtn').style.display='none';
+ $('trainBar').style.display='none';$('frameData').style.display='none';
+ $('buildHud').style.display='none';FIGHT=null;
+ if(scene){scene.fighting=false;scene.roundOver=true;scene._koAt=0;scene.setHudVisible(false);
+  try{scene.time.removeAllEvents()}catch(e){}scene.destroyPair();scene.setArena()}
+ setupPoster();refreshMenu();$('poster').style.display='block';document.body.classList.add('poster-mode');syncOrientButtons()}
 function showMenu(){stopLaugh();stopBgm();hideAllScreens();
  if(!_idlePreload&&!window.__feed){_idlePreload=true;
   setTimeout(()=>{loadPack('fighters').then(()=>loadPack('arenas')).then(()=>setTimeout(()=>loadPack('gallery'),1500))},800) /* 扩展包开机即分阶段全量加载,贴图不再缺失/破图 */}$('controls').style.display='none';
@@ -1712,7 +1799,7 @@ class FightScene extends Phaser.Scene{
    training:(i)=>{if(i!==undefined)sel=i;pendingMode='training';trainingFight()},
    daily:(i)=>{if(i!==undefined)sel=i;pendingMode='daily';dailyFight()},
    dungeon:(room,i)=>{if(i!==undefined)sel=i;pendingMode='dungeon';dungeonRoom(room||0,true)},
-   openMenu:()=>showMenu(),openMap:()=>showMap(),openSelect:(m)=>showSelect(m),
+   openMenu:()=>showMenu(),openPoster:()=>showPoster(),openMap:()=>showMap(),openSelect:(m)=>showSelect(m),
    openPanel:(t)=>showPanel(t||'shop','menu'),
    draftOptions:()=>draftOptions.map(u=>({id:u.id,name:u.name,rarity:u.rarity})),
    pickDraft:(i)=>pickDraft(i||0),
@@ -3337,6 +3424,10 @@ MODES.forEach(m=>{const b=document.createElement('button');
  b.onclick=()=>{ac();SFX.select();showSelect(m.id)};
  $('modeRow').appendChild(b)});
 $('quickBtn').onclick=()=>{ac();SFX.select();quickStart()};
+$('posterEnter').onclick=e=>{e.stopPropagation();ac();SFX.select();showMenu()};
+$('posterQuick').onclick=e=>{e.stopPropagation();ac();SFX.select();quickStart()};
+$('poster').onclick=()=>{ac();SFX.select();showMenu()};
+$('menuBackPoster').onclick=()=>{ac();SFX.select();showPoster()};
 $('menuShop').onclick=()=>{ac();showPanel('shop','menu')};
 $('menuAch').onclick=()=>{ac();showPanel('ach','menu')};
 $('menuStats').onclick=()=>{ac();showPanel('stats','menu')};
@@ -3388,7 +3479,7 @@ $('frameData').innerHTML='帧数据 @60fps(发生/持续/收招)<br>'+
  '精准格挡:出招命中前150ms内下方向防御→慢镜+反击x1.5<br>'+
  '破防槽:格挡积攒满100眩晕1.6s · 不格挡自然衰减<br>'+
  '空中轻击续连(浮空衰减) · 落地瞬间下方向防御/冲刺=受身 · 上方向跳跃下方向防御';
-refreshDifficultyUi();refreshLocks();refreshArenaLocks();showMenu();
+refreshDifficultyUi();refreshLocks();refreshArenaLocks();showPoster();
 CHARS.forEach((c,i)=>setTimeout(()=>{try{if(ASSETS['hd-'+c.id+'-ult'])
   new Image().src=ASSETS['hd-'+c.id+'-ult'];
  if(ASSETS['hd-'+c.id+'-skill'])new Image().src=ASSETS['hd-'+c.id+'-skill']}catch(e){}},600+i*180)); /* 空闲预解码切入图 */
@@ -3743,7 +3834,7 @@ if(FEED_MODE){
 function syncOrientButtons(){
  const flip=$('flip'),orient=$('orient');if(!flip||!orient)return;
  let fit=false;try{fit=localStorage.getItem('naijia-orient')==='fit'}catch(e){}
- const onMenu=$('menu')&&$('menu').style.display==='flex';
+ const onMenu=(($('menu')&&$('menu').style.display==='flex')||($('poster')&&$('poster').style.display==='block'));
  const show=innerHeight>innerWidth&&onMenu&&!document.body.classList.contains('feed-mode');
  flip.style.display=(show&&!fit)?'block':'none';
  orient.style.display=show?'block':'none';
@@ -3782,7 +3873,7 @@ window.__frameBeatAt=0;window.__updateErrors=0;
  function softLocked(){
   if(!scene||window.__layoutEditing)return false;
   const vis=id=>{const el=document.getElementById(id);return el&&el.style.display==='flex'};
-  if(['menu','select','map','draft','panel','result'].some(vis))return false;
+  if(['poster','menu','select','map','draft','panel','result'].some(vis)||(document.getElementById('poster')||{}).style?.display==='block')return false;
   const ctl=document.getElementById('controls');
   if(ctl&&ctl.style.display==='block')return false; /* 战斗/布局中 */
   return !scene.fighting}
