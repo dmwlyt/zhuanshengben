@@ -73,14 +73,14 @@ button:active{transform:scale(.94)}#startBtn:active{transform:translateX(-50%) s
 <div class="overBtns"><button id="again">再冲一次</button><button id="copy">复制晒成绩</button><button id="shareImg">保存成绩图</button></div></div>
 <div id="errBox" style="display:none;position:fixed;inset:auto 20px 140px 20px;z-index:20;background:rgba(24,10,44,.95);border:2px solid #ffd23e;border-radius:18px;color:#fff;padding:18px;text-align:center;font-weight:800">
 游戏加载出了点问题<br><button onclick="location.reload()" style="margin-top:12px;background:#c81e2e;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:900">重新加载</button></div>
-<script src="data-rogue_b64-1.js?v=20270101fix21"></script>
-<script src="data-frog_b64-1.js?v=20270101fix21"></script>
-<script src="data-frog_b64-2.js?v=20270101fix21"></script>
-<script src="data-frog_b64-3.js?v=20270101fix21"></script>
-<script src="data-bear_b64-1.js?v=20270101fix21"></script>
-<script src="data-dog_b64-1.js?v=20270101fix21"></script>
-<script src="data-dog_b64-2.js?v=20270101fix21"></script>
-<script src="data-little_b64-1.js?v=20270101fix21"></script>
+<script src="data-rogue_b64-1.js?v=20270101fix22"></script>
+<script src="data-frog_b64-1.js?v=20270101fix22"></script>
+<script src="data-frog_b64-2.js?v=20270101fix22"></script>
+<script src="data-frog_b64-3.js?v=20270101fix22"></script>
+<script src="data-bear_b64-1.js?v=20270101fix22"></script>
+<script src="data-dog_b64-1.js?v=20270101fix22"></script>
+<script src="data-dog_b64-2.js?v=20270101fix22"></script>
+<script src="data-little_b64-1.js?v=20270101fix22"></script>
 <script>
 window.__gameBooted=false;
 window.addEventListener('error',function(){if(!window.__gameBooted)document.getElementById('errBox').style.display='block';});
@@ -1838,7 +1838,7 @@ function coin(){const g=new THREE.Group();
 const obsPools={barrier:[],gate:[],crate:[],train:[],ramp:[]},coinPool=[],obsEntryPool=[],coinEntryPool=[];
 function obtainObs(type){let m=obsPools[type].pop();
   if(!m){m=MAKERS[type]();obsGroup.add(m);}m.visible=true;return m;}
-function releaseObs(o){o.mesh.visible=false;obsPools[o.type].push(o.mesh);obsEntryPool.push(o);}
+function releaseObs(o){o.mesh.visible=false;o.sign=undefined;o.signOn=false;o.roof=false;obsPools[o.type].push(o.mesh);obsEntryPool.push(o);}
 function obtainCoin(){let m=coinPool.pop();
   if(!m){m=coin();coinGroup.add(m);}m.visible=true;m.rotation.set(0,0,0);return m;}
 function releaseCoin(c){c.mesh.visible=false;coinPool.push(c.mesh);coinEntryPool.push(c);}
@@ -2256,6 +2256,10 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
     if(moved)refreshSeg(i);}
   updateLandmarks(dz);
   for(let oi=G.obs.length-1;oi>=0;oi--){const o=G.obs[oi];
+    /* fix22 提示牌近镜头淡出:牌子贴脸时巨大挡屏,3.5米内隐藏(判定/预警带不变) */
+    if(o.sign===undefined){o.sign=null;o.mesh.traverse(m=>{if(m.geometry===OG.sign)o.sign=m;});
+      o.signOn=o.sign?o.sign.visible:false;}
+    if(o.sign)o.sign.visible=o.signOn&&(o.z-dz)>3.5;
     if(o.z<dz-16){G.obs[oi]=G.obs[G.obs.length-1];G.obs.pop();releaseObs(o);}}
   for(let pi=G.powerArr.length-1;pi>=0;pi--){const e=G.powerArr[pi];
     if(e.z<dz-12){G.powerArr[pi]=G.powerArr[G.powerArr.length-1];G.powerArr.pop();
@@ -2358,19 +2362,28 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
    else if(G.mode==='over'){T.shL=-1.5;T.shR=-1.15;T.elL=-0.4;T.elR=-0.7;
      T.hipL=-0.35;T.hipR=0.25;T.kneeL=0.5;T.kneeR=0.3;T.lean=-0.12;T.armOut=0.65;T.twist=0.22;T.head=0.18;}
    else if(G.slide>0){T.hipL=-1.24;T.hipR=-0.88;T.kneeL=0.10;T.kneeR=0.62;T.ankL=0.55;T.ankR=0.30;T.shL=1.05;T.shR=0.75;T.elL=0.05;T.elR=0.30;T.lean=-0.44;T.head=0.38;T.armOut=0.80;T.legOut=1.28;T.twist=0.40;T.belly=-0.02;}
-   else if(G.y>G.ground+0.05){const up=G.vy>0;
-     T.hipR=up?-0.78:-0.45;T.kneeR=up?1.0:0.55;T.hipL=up?0.38:0.15;T.kneeL=0.35;T.ankR=up?0.45:-0.25;T.ankL=up?0.35:-0.30;T.belly=up?-0.018:0.022;
-     T.shL=up?-2.05:-1.15;T.shR=up?-1.65:-1.55;T.elL=up?-0.35:-0.6;T.elR=up?-0.6:-0.3;T.lean=up?0.10:0.20;T.head=-0.06;T.armOut=0.55;T.legOut=0.14;T.twist=up?0.14:-0.08;} /* fix19 跳跃双臂不对称风车+扭转,不再镜像僵直 */
+   else if(G.y>G.ground+0.05){const up=G.vy>1.6,apex=!up&&G.vy>-2.2;
+     /* fix22 空中三相:上升举臂屈腿/顶点舒展/下落收臂伸腿预备落地,不再二值跳变 */
+     T.hipR=up?-0.78:apex?-0.62:-0.30;T.kneeR=up?1.0:apex?0.78:0.38;
+     T.hipL=up?0.38:apex?0.22:-0.12;T.kneeL=up?0.35:apex?0.30:0.42;
+     T.ankR=up?0.45:apex?0.10:-0.32;T.ankL=up?0.35:apex?0.0:-0.34;T.belly=up?-0.018:apex?0:0.024;
+     T.shL=up?-2.05:apex?-1.55:-0.72;T.shR=up?-1.65:apex?-1.45:-0.95;
+     T.elL=up?-0.35:apex?-0.5:-0.75;T.elR=up?-0.6:apex?-0.45:-0.55;
+     T.lean=up?0.10:apex?0.15:0.24;T.head=up?-0.06:apex?-0.02:0.08;
+     T.armOut=up?0.55:apex?0.66:0.48;T.legOut=0.14;T.twist=(up?0.14:apex?0.03:-0.08)+Math.max(-0.18,Math.min(0.18,G.laneVel*0.025));} /* fix19 跳跃双臂不对称风车+扭转 */
    else if(run){const amp=0.72+Math.min(0.16,G.speed*0.005);
      const uL=((ph/(Math.PI*2))%1+1)%1,uR=(uL+0.5)%1;
      const gL=gait(uL,amp,0.03),gR=gait(uR,amp,-0.03);
      T.hipL=gL.hip;T.hipR=gR.hip;T.kneeL=gL.knee;T.kneeR=gR.knee;T.ankL=gL.ank;T.ankR=gR.ank;
      const aL=Math.sin(ph-0.4),aR=Math.sin(ph+Math.PI-0.4);
-     T.shL=aL*0.88;T.shR=aR*0.88;
+     const armAmp=0.80+Math.min(0.22,Math.max(0,G.speed-10)*0.012); /* fix22 摆臂随速度加大,高速更有冲劲 */
+     T.shL=aL*armAmp;T.shR=aR*armAmp;
      T.elL=-0.92-Math.max(0,aL)*0.42;T.elR=-0.92-Math.max(0,aR)*0.42;
-     T.twist=Math.sin(ph)*0.15;T.belly=Math.sin(ph*2-1.15)*0.020-G.landed*0.03;
+     /* fix22 换道身体先扭向目标道+头看向目标道,不是平移滑过去 */
+     const laneTwist=Math.max(-0.30,Math.min(0.30,G.laneVel*0.045));
+     T.twist=Math.sin(ph)*0.15+laneTwist;T.belly=Math.sin(ph*2-1.15)*0.020-G.landed*0.03;
      T.lean=0.18+Math.min(0.12,G.speed*0.004)+Math.sin(ph*2-0.6)*0.025;
-     T.head=-0.05+Math.sin(ph*2)*0.03-Math.sin(ph)*0.045;T.armOut=0.74+Math.sin(ph*2)*0.05;T.legOut=0.16;} /* fix19 头反扭抵消肩扭+摆臂外展随步频呼吸 */ /* fix15 摆臂外展加大背面露手臂轮廓,腿外展露鞋 */
+     T.head=-0.05+Math.sin(ph*2)*0.03-Math.sin(ph)*0.045-laneTwist*0.35;T.armOut=0.74+Math.sin(ph*2)*0.05;T.legOut=0.16;} /* fix19 头反扭抵消肩扭+摆臂外展随步频呼吸 */ /* fix15 摆臂外展加大背面露手臂轮廓,腿外展露鞋 */
    const kk=1-Math.exp(-(G.slide>0?22:run&&G.y<=G.ground+0.01?28:15)*dt);
    for(const n in T)pose[n]+=(T[n]-pose[n])*kk;
    for(const sh of assetShaders){
@@ -2564,6 +2577,8 @@ window.__game={state:()=>({mode:G.mode,dist:Math.floor(G.dist),coins:G.coins,lan
     gesture:!!document.getElementById('gestureDemo')&&document.getElementById('gestureDemo').classList.contains('on'),
     overFrog:!!document.getElementById('overFrog'),coinBank,unlocked:[...unlocked],
     dogLoaded:!!assetWraps.dog,littleLoaded:!!assetWraps.little,loadDone,
+    signNear:G.obs.filter(o=>o.sign&&o.sign.visible&&(o.z-G.dist)<=3.5).length,
+    signFar:G.obs.filter(o=>o.sign&&o.sign.visible&&(o.z-G.dist)>3.5).length,
     quad:skin==='dog',riggedSkins:Object.keys(assetAnim),assetClip:assetAnim[skin]?assetAnim[skin].cur:''}),
   act,start,reset,setPaused,setSkin,loadSkin:(k,b64,h)=>{if(!SKINS[k])SKINS[k]={name:k,price:0,desc:'绑骨皮肤'};loadAsset(b64,k,h||2.08);},setQuality:q=>{quality=q;applyQuality();},clearObs:()=>{for(const o of G.obs)releaseObs(o);G.obs.length=0;},clearCoins:()=>{for(const c of G.coinArr)releaseCoin(c);G.coinArr.length=0;G.nextCoin=G.dist+200;},
   warp:d=>{G.dist=d;G.nextRow=d+30;G.nextCoin=d+18;G.nextPower=d+60;G.mile=Math.floor(d/500);},
