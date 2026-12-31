@@ -937,7 +937,8 @@ function dailyCfg(){const s=todayStr();let h=2166136261;
 /* ---- 屏幕切换 ---- */
 function hideAllScreens(){for(const id of['menu','map','draft','panel'])
   $(id).style.display='none';
- $('select').style.display='none';$('result').style.display='none'}
+ $('select').style.display='none';$('result').style.display='none';
+ syncOrientButtons()} /* 离开开始界面(选角/战斗等)藏换方向按钮 */
 function refreshDifficultyUi(){const cur=difficultyIndex(),g=DIFFICULTIES[cur];
  document.querySelectorAll('#difficultyRow .diffBtn').forEach((el,i)=>
   el.classList.toggle('on',i===cur));
@@ -961,7 +962,7 @@ function showMenu(){stopLaugh();stopBgm();hideAllScreens();
  if(!$('menu').dataset.bg&&ASSETS['bg-sakura']){$('menu').dataset.bg='1';
   $('menu').style.backgroundImage='linear-gradient(180deg,rgba(20,8,28,.84),rgba(20,8,28,.60) 55%,rgba(20,8,28,.86)),url('+ASSETS['bg-sakura']+')';
   $('menu').style.backgroundSize='cover';$('menu').style.backgroundPosition='center'}
- refreshMenu();$('menu').style.display='flex'}
+ refreshMenu();$('menu').style.display='flex';syncOrientButtons()} /* 开始界面才显示竖屏换方向按钮 */
 function refreshMenu(){const info=$('menuInfo');if(!info)return;
  const d=SAVE.daily[todayStr()];
  info.dataset.baseHtml='◆ <b>'+SAVE.laugh+'</b> · 闯关 '+clearedCount()+'/15 · ★'+totalStars()+'/45';
@@ -3711,7 +3712,16 @@ if(FEED_MODE){
    laughTime:laughAudio?+laughAudio.currentTime.toFixed(2):0}),
   trigger:()=>feedKo(true)};
 }
-/* ===== 舞台缩放 + 竖屏自动横屏 ===== */
+/* ===== 舞台缩放 + 竖屏自动横屏 =====
+   竖屏换方向/竖屏显示按钮只在开始界面(主菜单)出现,战斗等其他界面不出现,免得挡操作。 */
+function syncOrientButtons(){
+ const flip=$('flip'),orient=$('orient');if(!flip||!orient)return;
+ let fit=false;try{fit=localStorage.getItem('naijia-orient')==='fit'}catch(e){}
+ const onMenu=$('menu')&&$('menu').style.display==='flex';
+ const show=innerHeight>innerWidth&&onMenu&&!document.body.classList.contains('feed-mode');
+ flip.style.display=(show&&!fit)?'block':'none';
+ orient.style.display=show?'block':'none';
+ orient.textContent=fit?'横屏铺满':'竖屏显示'}
 let flipDir=1,portraitFit=false;
 try{flipDir=localStorage.getItem('naijia-flip')==='-1'?-1:1;
  portraitFit=localStorage.getItem('naijia-orient')==='fit'}catch(e){}
@@ -3721,21 +3731,17 @@ function fitStage(){ /* 真全屏铺满无黑边: 舞台非等比拉伸填满视
  const vw=innerWidth,vh=innerHeight,stage=$('stage'),portrait=vh>vw;
  let sx,sy,rot=0,cx=vw/2,cy=vh/2;
  if(portrait&&!portraitFit){sx=vh/W;sy=vw/H;rot=90*flipDir;
-  $('flip').style.display='block';$('orient').style.display='block';
-  $('orient').textContent='竖屏显示';$('hint').style.display='block';
-  $('hint').textContent='已自动横屏 · 把手机横过来玩,或点左下竖屏显示';
+  $('hint').style.display='block';
+  $('hint').textContent='已自动横屏 · 把手机横过来玩';
   clearTimeout(fitStage._h);fitStage._h=setTimeout(()=>$('hint').style.display='none',2600)}
- else if(portrait){sx=sy=Math.min(vw/W,vh/H);
-  $('flip').style.display='none';$('orient').style.display='block';
-  $('orient').textContent='横屏铺满';$('hint').style.display='none'}
- else{sx=vw/W;sy=vh/H;
-  $('flip').style.display='none';
-  $('orient').style.display='none';$('hint').style.display='none'}
+ else if(portrait){sx=sy=Math.min(vw/W,vh/H);$('hint').style.display='none'}
+ else{sx=vw/W;sy=vh/H;$('hint').style.display='none'}
  stage.style.left=cx+'px';stage.style.top=cy+'px';
  stage.style.transform='translate(-50%,-50%) rotate('+rot+'deg) scale('+sx+','+sy+')';
  window.__orient=portrait?(portraitFit?'portrait-fit':'portrait-rotate'):'landscape';
  window.__stageRect={scale:+sx.toFixed(4),scaleX:+sx.toFixed(4),scaleY:+sy.toFixed(4),
-  cx:Math.round(cx),cy:Math.round(cy),vw,vh,full:!portrait||!portraitFit}}
+  cx:Math.round(cx),cy:Math.round(cy),vw,vh,full:!portrait||!portraitFit};
+ syncOrientButtons()}
 addEventListener('resize',fitStage);addEventListener('orientationchange',()=>setTimeout(fitStage,120));fitStage();
 $('flip').onclick=()=>{flipDir*=-1;try{localStorage.setItem('naijia-flip',String(flipDir))}catch(e){}fitStage()};
 $('orient').onclick=()=>{portraitFit=!portraitFit;
