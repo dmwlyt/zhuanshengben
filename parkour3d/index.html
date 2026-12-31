@@ -37,11 +37,11 @@ h1 b{color:#ffd23e}
 <button id="again">再冲一次</button><button id="copy">复制晒成绩</button></div>
 <div id="errBox" style="display:none;position:fixed;inset:auto 20px 140px 20px;z-index:20;background:rgba(24,10,44,.95);border:2px solid #ffd23e;border-radius:18px;color:#fff;padding:18px;text-align:center;font-weight:800">
 游戏加载出了点问题<br><button onclick="location.reload()" style="margin-top:12px;background:#c81e2e;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:900">重新加载</button></div>
-<script src="data-rogue_b64-1.js?v=20261231fix8"></script>
-<script src="data-frog_b64-1.js?v=20261231fix8"></script>
-<script src="data-frog_b64-2.js?v=20261231fix8"></script>
-<script src="data-frog_b64-3.js?v=20261231fix8"></script>
-<script src="data-bear_b64-1.js?v=20261231fix8"></script>
+<script src="data-rogue_b64-1.js?v=20261231fix9"></script>
+<script src="data-frog_b64-1.js?v=20261231fix9"></script>
+<script src="data-frog_b64-2.js?v=20261231fix9"></script>
+<script src="data-frog_b64-3.js?v=20261231fix9"></script>
+<script src="data-bear_b64-1.js?v=20261231fix9"></script>
 <script>
 window.__gameBooted=false;
 window.addEventListener('error',function(){if(!window.__gameBooted)document.getElementById('errBox').style.display='block';});
@@ -162,11 +162,11 @@ function canvasTex(w,h,fn,rx=1,ry=1){const c=document.createElement('canvas');c.
 let _s=7;const srnd=()=>{_s=(_s*16807)%2147483647;return _s/2147483647;};
 /* 石板路:大块青石+缝+磨损+中央红毯边 */
 const roadTex=canvasTex(512,512,(g,w,h)=>{
-  g.fillStyle='#171423';g.fillRect(0,0,w,h);
+  g.fillStyle='#221c33';g.fillRect(0,0,w,h);
   const rows=13,cols=9;
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     const x=c*w/cols+(r%2?14:-6),y=r*h/rows,ww=w/cols-8,hh=h/rows-8;
-    const l=13.5+srnd()*6;
+    const l=18+srnd()*6.5;
     const gr=g.createLinearGradient(x,y,x,y+hh);
     const hue=srnd()<0.45?246:232;
     gr.addColorStop(0,`hsl(${hue},${hue>240?20:24}%,${l+6}%)`);gr.addColorStop(1,`hsl(${hue+4},26%,${l-2}%)`);
@@ -625,6 +625,14 @@ function makeSeg(i){
   for(let k=0;k<5;k++){const t=k/4;iLantern(i,-4.6+t*9.2,7.55-Math.sin(t*Math.PI)*0.7,-SEG/2+2.6,0.62,k%3,0.9);}
   for(const s of[-1,1]){iLantern(i,s*5.1,6.9,-SEG/2+0.6,1.35,s<0?0:1,1.3);
     iCylL('dark',M.dark,i,s*5.1,8.6,-SEG/2+0.6,0.02,2.6);}
+  /* 跨街彩旗串:三角旗垂弧,补中景密度 */
+  for(let k=0;k<12;k++){const t=k/11,x=-6.2+t*12.4,y=8.15-Math.sin(t*Math.PI)*0.85;
+    iPlane('goods'+(k%5),goodsMats[k%5],i,x,y,-SEG/2+4.6,0.34,0.46,{ry:Math.PI,rz:(t-0.5)*0.5});}
+  /* 路侧灯柱对:交替段出现,前景层次 */
+  if(i%2===0)for(const s of[-1,1]){
+    iCylL('dark',M.dark,i,s*4.35,2.2,1.8,0.055,4.4);
+    iLantern(i,s*4.35,4.55,1.8,0.95,s<0?2:0,1.6);
+    iPlane('pool',poolMat,i,s*3.9,0.03,1.8,2.6,4.2,{rx:-Math.PI/2});}
   if(i%5===3)iArch(i,SEG/2-0.4,g);
   g.position.z=i*SEG;scene.add(g);return g;
 }
@@ -683,10 +691,10 @@ const backdrop=(()=>{const tex=canvasTex(1024,384,(g,w,h)=>{
   let x=0;while(x<w){const bw=50+srnd()*90,bh=90+srnd()*150;
     
     g.fillStyle=`hsl(226,46%,${24+srnd()*9}%)`;g.fillRect(x,h-bh,bw,bh);
-    g.beginPath();g.moveTo(x-8,h-bh);g.lineTo(x+bw/2,h-bh-34-srnd()*26);g.lineTo(x+bw+8,h-bh);g.fill();
-    for(let wy=h-bh+18;wy<h-18;wy+=22)for(let wx=x+10;wx<x+bw-12;wx+=19)
+    g.beginPath();g.moveTo(x-8,h-bh);g.lineTo(x+bw/2,h-bh-20-srnd()*16);g.lineTo(x+bw+8,h-bh);g.fill();
+    for(let wy=h-bh+14;wy<h-14;wy+=17)for(let wx=x+8;wx<x+bw-10;wx+=15)
       if(srnd()<0.5){g.fillStyle=srnd()<0.8?'rgba(255,196,100,.95)':'rgba(160,210,255,.9)';
-        g.fillRect(wx,wy,7,10);}
+        g.fillRect(wx,wy,6,9);}
     x+=bw+6;}
   /* 中央宝塔+远牌楼剪影填街尾 */
   g.fillStyle='#4a3d75';
@@ -1331,7 +1339,7 @@ function hintSign(txt,color){let mat=_signMats.get(txt);
   if(!mat){const tex=canvasTex(192,96,(g,w,h)=>{
     g.fillStyle='rgba(16,10,34,.82)';g.beginPath();g.roundRect(6,6,w-12,h-12,20);g.fill();
     g.strokeStyle=color;g.lineWidth=5;g.stroke();
-    g.fillStyle='#fff';g.font='900 46px sans-serif';g.textAlign='center';g.textBaseline='middle';
+    g.fillStyle='#fff';g.font='900 52px sans-serif';g.textAlign='center';g.textBaseline='middle';
     g.fillText(txt,w/2,h/2+2);});
     mat=new THREE.MeshBasicMaterial({map:tex,transparent:true,side:THREE.DoubleSide});
     _signMats.set(txt,mat);}
