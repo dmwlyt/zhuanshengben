@@ -486,6 +486,122 @@ body{font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
+<style>
+#accessGate{position:fixed;inset:0;z-index:10000;display:flex;align-items:center;justify-content:center;background:#f0f7f5;padding:20px;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
+#accessGate[hidden]{display:none}
+#accessGate .ag-box{background:#fff;border:1px solid #d6e8e3;border-radius:18px;box-shadow:0 4px 24px rgba(14,60,54,.10);padding:28px 24px;width:100%;max-width:360px;box-sizing:border-box;text-align:center}
+#accessGate .ag-title{font-size:20px;font-weight:800;color:#1b2b27;margin:0 0 6px}
+#accessGate .ag-tip{font-size:13px;color:#56756d;margin:0 0 18px;line-height:1.6}
+#accessGate input{width:100%;box-sizing:border-box;font-size:18px;letter-spacing:2px;text-align:center;text-transform:uppercase;padding:13px 10px;border:1.5px solid #cfe3de;border-radius:12px;outline:none;color:#1b2b27;background:#fbfefd}
+#accessGate input:focus{border-color:#0ea5a0}
+#accessGate button{width:100%;margin-top:12px;font-size:16px;font-weight:700;padding:13px;border:0;border-radius:12px;background:linear-gradient(135deg,#14b8a6,#2dd4bf);color:#fff;cursor:pointer}
+#accessGate button:active{opacity:.85}
+#accessGate .ag-err{min-height:20px;margin:10px 0 0;font-size:13px;color:#d4382f}
+</style>
+<div id="accessGate" hidden>
+  <form class="ag-box" id="accessForm" autocomplete="off">
+    <p class="ag-title">江西专升本题库</p>
+    <p class="ag-tip">请输入访问码进入题库<br>输对一次后，本机将自动记住</p>
+    <input id="accessInput" type="text" inputmode="text" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="访问码" aria-label="访问码" />
+    <button type="submit">进入题库</button>
+    <p class="ag-err" id="accessErr" role="alert"></p>
+  </form>
+</div>
+<script>
+(function(){
+  var HASH = "34856b29688146d7edb931de797f1ff095d8992a485ee78e20d109337d2e38e8";
+  var KEY = "tiku-access-v1";
+  var resolveGate;
+  window.__gatePromise = new Promise(function(r){ resolveGate = r; });
+  var gate = document.getElementById("accessGate");
+  function unlock(){
+    if(gate && gate.parentNode) gate.parentNode.removeChild(gate);
+    resolveGate();
+  }
+  try{
+    if(localStorage.getItem(KEY) === HASH){ unlock(); return; }
+  }catch(e){}
+  gate.hidden = false;
+  var form = document.getElementById("accessForm");
+  var input = document.getElementById("accessInput");
+  var err = document.getElementById("accessErr");
+  setTimeout(function(){ try{ input.focus(); }catch(e){} }, 60);
+  function sha256Fallback(ascii){
+    function rr(v,a){ return (v>>>a) | (v<<(32-a)); }
+    var maxWord = Math.pow(2,32), result = "";
+    var words = [], asciiBitLength = ascii.length*8;
+    var hash = sha256Fallback.h = sha256Fallback.h || [];
+    var k = sha256Fallback.k = sha256Fallback.k || [];
+    var primeCounter = k.length, isComposite = {};
+    for(var candidate=2; primeCounter<64; candidate++){
+      if(!isComposite[candidate]){
+        for(var i=0;i<313;i+=candidate) isComposite[i]=candidate;
+        hash[primeCounter]=(Math.pow(candidate,.5)*maxWord)|0;
+        k[primeCounter++]=(Math.pow(candidate,1/3)*maxWord)|0;
+      }
+    }
+    ascii += "\x80";
+    while(ascii.length%64-56) ascii += "\x00";
+    for(var i=0;i<ascii.length;i++){
+      var j=ascii.charCodeAt(i);
+      if(j>>8) return "";
+      words[i>>2] |= j << ((3-i)%4)*8;
+    }
+    words[words.length]=(asciiBitLength/maxWord)|0;
+    words[words.length]=asciiBitLength;
+    for(var j=0;j<words.length;){
+      var w=words.slice(j,j+=16), oldHash=hash;
+      hash=hash.slice(0,8);
+      for(var i=0;i<64;i++){
+        var w15=w[i-15], w2=w[i-2];
+        var a=hash[0], e=hash[4];
+        var temp1=hash[7]
+          +(rr(e,6)^rr(e,11)^rr(e,25))
+          +((e&hash[5])^((~e)&hash[6]))
+          +k[i]
+          +(w[i]=(i<16)?w[i]:(w[i-16]
+            +(rr(w15,7)^rr(w15,18)^(w15>>>3))
+            +w[i-7]
+            +(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+        var temp2=(rr(a,2)^rr(a,13)^rr(a,22))
+          +((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+        hash=[(temp1+temp2)|0].concat(hash);
+        hash[4]=(hash[4]+temp1)|0;
+      }
+      for(var i=0;i<8;i++) hash[i]=(hash[i]+oldHash[i])|0;
+    }
+    for(var i=0;i<8;i++){
+      for(var j=3;j+1;j--){
+        var b=(hash[i]>>(j*8))&255;
+        result += ((b<16)?"0":"") + b.toString(16);
+      }
+    }
+    return result;
+  }
+  function sha256Hex(text){
+    if(window.crypto && crypto.subtle && window.TextEncoder){
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function(buf){
+        return Array.from(new Uint8Array(buf)).map(function(b){ return b.toString(16).padStart(2,"0"); }).join("");
+      }).catch(function(){ return sha256Fallback(text); });
+    }
+    return Promise.resolve(sha256Fallback(text));
+  }
+  form.addEventListener("submit", function(ev){
+    ev.preventDefault();
+    var code = (input.value || "").trim().toUpperCase().replace(/\s+/g,"");
+    if(!code){ err.textContent = "请先输入访问码"; return; }
+    sha256Hex(code).then(function(hex){
+      if(hex === HASH){
+        try{ localStorage.setItem(KEY, HASH); }catch(e){}
+        unlock();
+      }else{
+        err.textContent = "访问码不对，再检查一下";
+        input.select();
+      }
+    });
+  });
+})();
+</script>
 <div id="bootSplash">
   <div class="bs-box">
     <div class="bs-logo">
@@ -1661,6 +1777,7 @@ function renderAll(){
 
 // ============ 启动 ============
 async function boot(){
+  if(window.__gatePromise) await window.__gatePromise;
   try{
     DATA = await _d(_RAW);
   }catch(err){
