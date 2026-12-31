@@ -37,9 +37,9 @@ h1 b{color:#ffd23e}
 <button id="again">再冲一次</button><button id="copy">复制晒成绩</button></div>
 <div id="errBox" style="display:none;position:fixed;inset:auto 20px 140px 20px;z-index:20;background:rgba(24,10,44,.95);border:2px solid #ffd23e;border-radius:18px;color:#fff;padding:18px;text-align:center;font-weight:800">
 游戏加载出了点问题<br><button onclick="location.reload()" style="margin-top:12px;background:#c81e2e;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:900">重新加载</button></div>
-<script src="data-rogue_b64-1.js?v=20261231fix3"></script>
-<script src="data-frog_b64-1.js?v=20261231fix3"></script>
-<script src="data-bear_b64-1.js?v=20261231fix3"></script>
+<script src="data-rogue_b64-1.js?v=20261231fix5"></script>
+<script src="data-frog_b64-1.js?v=20261231fix5"></script>
+<script src="data-bear_b64-1.js?v=20261231fix5"></script>
 <script>
 window.__gameBooted=false;
 window.addEventListener('error',function(){if(!window.__gameBooted)document.getElementById('errBox').style.display='block';});
@@ -328,7 +328,7 @@ const poolMat=new THREE.MeshBasicMaterial({map:poolTex,transparent:true,opacity:
 const poolGeo=new THREE.PlaneGeometry(3.4,5.2);
 
 const M={
-  road:new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRoughTex,roughness:1.0,metalness:0,envMapIntensity:0.15}),
+  road:new THREE.MeshStandardMaterial({map:roadTex,roughnessMap:roadRoughTex,roughness:0.92,metalness:0,envMapIntensity:0.38}),
   walk:new THREE.MeshStandardMaterial({map:walkTex,roughness:0.7,envMapIntensity:0.5}),
   curb:new THREE.MeshStandardMaterial({color:0x8a6a3a,roughness:0.6,emissive:0x3a2408,emissiveIntensity:0.5}),
   roof:new THREE.MeshStandardMaterial({color:0x33204a,roughness:0.72,metalness:0,envMapIntensity:0.35}),
@@ -871,7 +871,7 @@ function setSkin(next){skin=next;
   if(btn)btn.textContent='皮肤·'+({frog:'奶蛙',bear:'奶熊',rogue:'侠客'}[skin]||skin);}
 /* 用户资产包 GLB(奶蛙/奶熊):真模型替换自建丑模型。无骨骼/无动画,靠全身弹跳摆动跑步。 */
 const assetShaders=[];
-const pose={hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04,twist:0};
+const pose={hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,ankL:0,ankR:0,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04,twist:0,belly:0};
 function loadAsset(b64,key,targetH){try{
   const bin=atob(b64),bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -898,11 +898,12 @@ function loadAsset(b64,key,targetH){try{
           sh.uniforms.uCenter={value:new THREE.Vector3(gct.x,gb.min.y,gct.z)};
           sh.uniforms.uK={value:kq};sh.uniforms.uHq={value:targetH};
           sh.uniforms.uBoneX={value:new THREE.Vector4(...boneX)};
-          for(const n of['uHipL','uHipR','uKneeL','uKneeR','uShL','uShR','uElL','uElR','uLean','uHead','uArmOut','uLegOut','uTwist'])
+          for(const n of['uHipL','uHipR','uKneeL','uKneeR','uAnkL','uAnkR','uShL','uShR','uElL','uElR','uLean','uHead','uArmOut','uLegOut','uTwist','uBelly'])
             sh.uniforms[n]={value:0};
           sh.vertexShader=('uniform vec3 uCenter;uniform float uK;uniform float uHq;uniform vec4 uBoneX;'
             +'uniform float uHipL;uniform float uHipR;uniform float uKneeL;uniform float uKneeR;'
             +'uniform float uShL;uniform float uShR;uniform float uElL;uniform float uElR;'
+            +'uniform float uAnkL;uniform float uAnkR;uniform float uBelly;'
             +'uniform float uLean;uniform float uHead;uniform float uArmOut;uniform float uLegOut;uniform float uTwist;\n'
             +'vec3 rotZ(vec3 p,vec3 piv,float a){float c=cos(a),sn=sin(a);vec3 d=p-piv;'
             +'return piv+vec3(d.x*c-d.y*sn,d.x*sn+d.y*c,d.z);}\n'
@@ -919,11 +920,13 @@ function loadAsset(b64,key,targetH){try{
              float wTorso=gw(segD(q,pelvis,neck),H*0.17)*0.55;
              float wHead=gw(segD(q,neck,vec3(0.0,H*0.99,0.0)),H*0.11)*0.8
                         *smoothstep(H*0.70,H*0.84,q.y);
-             vec3 pTorso=rotY(rotX(q,pelvis,uLean),pelvis,-uTwist);
+             float bellyW=gw(segD(q,vec3(0.0,H*0.34,H*0.10),vec3(0.0,H*0.52,H*0.12)),H*0.15)*smoothstep(0.0,H*0.10,q.z);
+             vec3 qB=q+vec3(0.0,-uBelly*0.35,uBelly)*bellyW; /* 肚子独立滞后spring位移 */
+             vec3 pTorso=rotY(rotX(qB,pelvis,uLean),pelvis,-uTwist);
              vec3 pHead=rotY(rotX(rotX(q,neck,uHead),pelvis,uLean),pelvis,-uTwist*0.55);
              vec3 acc=pTorso*wTorso+pHead*wHead; float wSum=wTorso+wHead;
              for(int i=0;i<2;i++){float sd=i==0?-1.0:1.0;
-               float hipA=i==0?uHipL:uHipR,kneeA=i==0?uKneeL:uKneeR;
+               float hipA=i==0?uHipL:uHipR,kneeA=i==0?uKneeL:uKneeR,ankA=i==0?uAnkL:uAnkR;
                float shA=i==0?uShL:uShR,elA=i==0?uElL:uElR;
                vec3 hip=vec3(sd*uBoneX.x,H*0.42,0.0),knee=vec3(sd*uBoneX.y,H*0.21,0.0);
                vec3 ankle=vec3(sd*(uBoneX.y+0.02),H*0.03,H*0.02);
@@ -934,17 +937,22 @@ function loadAsset(b64,key,targetH){try{
                float wThigh=gw(segD(q,hip,knee),H*0.105)*sideGate
                            *(1.0-smoothstep(H*0.50,H*0.62,q.y));
                float wShin=gw(segD(q,knee,ankle),H*0.085)*sideGate
-                          *(1.0-smoothstep(H*0.34,H*0.46,q.y));
+                          *(1.0-smoothstep(H*0.34,H*0.46,q.y))
+                          *smoothstep(H*0.015,H*0.075,q.y);
+               vec3 toe=vec3(sd*(uBoneX.y+0.02),H*0.015,H*0.14);
+               float wFoot=gw(segD(q,ankle,toe),H*0.07)*sideGate
+                          *(1.0-smoothstep(H*0.06,H*0.13,q.y));
                float wArm=gw(segD(q,sho,elb),H*0.085)*sideGate
                          *smoothstep(H*0.34,H*0.46,q.y)*(1.0-smoothstep(H*0.82,H*0.92,q.y));
                float wFore=gw(segD(q,elb,hand),H*0.075)*sideGate
                           *smoothstep(H*0.24,H*0.36,q.y)*(1.0-smoothstep(H*0.66,H*0.78,q.y));
                vec3 pThigh=rotY(rotX(rotZ(rotX(q,hip,hipA),hip,sd*uLegOut),pelvis,uLean),pelvis,uTwist*0.7);
                vec3 pShin=rotY(rotX(rotZ(rotX(rotX(q,knee,kneeA),hip,hipA),hip,sd*uLegOut),pelvis,uLean),pelvis,uTwist*0.7);
+               vec3 pFoot=rotY(rotX(rotZ(rotX(rotX(rotX(q,ankle,ankA),knee,kneeA),hip,hipA),hip,sd*uLegOut),pelvis,uLean),pelvis,uTwist*0.7);
                vec3 pArm=rotY(rotX(rotZ(rotX(q,sho,shA),sho,sd*uArmOut),pelvis,uLean),pelvis,-uTwist);
                vec3 pFore=rotY(rotX(rotZ(rotX(rotX(q,elb,elA),sho,shA),sho,sd*uArmOut),pelvis,uLean),pelvis,-uTwist);
-               acc+=pThigh*wThigh+pShin*wShin+pArm*wArm+pFore*wFore;
-               wSum+=wThigh+wShin+wArm+wFore;}
+               acc+=pThigh*wThigh+pShin*wShin+pFoot*wFoot+pArm*wArm+pFore*wFore;
+               wSum+=wThigh+wShin+wFoot+wArm+wFore;}
              vec3 q2=acc/max(wSum,1e-4);
              transformed=uCenter+q2/uK;}`);
           assetShaders.push(sh);};
@@ -973,7 +981,81 @@ function loadAsset(b64,key,targetH){try{
     patch.position.set(0,targetH*0.54,-0.58*gs);patch.rotation.y=Math.PI;patch.visible=false;gear.add(patch);
     const charm=lantern(M.lanternY,0.42*gs,1.0);
     charm.position.set(0.20*gs,targetH*0.34,-0.54*gs);charm.scale.setScalar(0.72);charm.visible=false;gear.add(charm);
-    wrap.add(gear);wrap.userData={tails,charm};
+
+    /* ===== 跑酷行头(仅奶蛙):头带/连帽背心/背包/跑鞋/护腕/腰包,背面信息量拉满 ===== */
+    const outfit={shoes:[],wrists:[]};
+    if(key==='frog'){
+      const teal=new THREE.MeshPhysicalMaterial({color:0x0e7d86,roughness:0.72,clearcoat:0.12,envMapIntensity:0.5});
+      const tealD=new THREE.MeshPhysicalMaterial({color:0x0a5a66,roughness:0.78,envMapIntensity:0.45});
+      const cream=new THREE.MeshStandardMaterial({color:0xfff3d6,roughness:0.8});
+      const shoeRed=new THREE.MeshPhysicalMaterial({color:0xd8232f,roughness:0.38,clearcoat:0.65,clearcoatRoughness:0.35,envMapIntensity:0.8});
+      const soleM=new THREE.MeshStandardMaterial({color:0xf6f2e8,roughness:0.55});
+      const addG=(geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);
+        m.position.set(x*gs,y*gs,z*gs);m.scale.set(sx,sy,sz);m.castShadow=true;gear.add(m);return m;};
+      /* 头带:红带+白条+后结飘带 */
+      const band=addG(new THREE.TorusGeometry(0.30,0.075,18,40),M.red,0,1.86,0.01,1,0.72,0.94);
+      band.rotation.x=Math.PI/2-0.18;
+      const bandStripe=addG(new THREE.TorusGeometry(0.305,0.028,12,40),cream,0,1.875,0.01,1,0.72,0.94);
+      bandStripe.rotation.x=Math.PI/2-0.18;
+      for(const sd of[-1,1]){const knot=addG(new THREE.BoxGeometry(0.09,0.34,0.025),M.red,sd*0.10,1.66,-0.30);
+        knot.rotation.x=0.35;knot.rotation.z=sd*0.22;outfit['knot'+sd]=knot;}
+      /* 连帽背心:左右侧片+后背片+帽兜+拉链边+口袋,肚皮露出 */
+      for(const sd of[-1,1]){
+        const panel=addG(new THREE.SphereGeometry(0.50,36,28),teal,sd*0.42,1.12,-0.10,0.52,0.98,0.82);
+        panel.rotation.z=sd*0.10;
+        const zip=addG(new THREE.BoxGeometry(0.045,0.78,0.03),cream,sd*0.30,1.10,0.40);
+        zip.rotation.x=0.10;zip.rotation.z=sd*-0.06;
+        const pocket=addG(new THREE.BoxGeometry(0.20,0.16,0.05),tealD,sd*0.44,0.82,0.30);
+        pocket.rotation.y=sd*0.5;pocket.rotation.x=-0.15;
+        const trim=addG(new THREE.TorusGeometry(0.20,0.035,12,28),cream,sd*0.52,1.38,0.02,1,1.25,1);
+        trim.rotation.y=Math.PI/2;trim.rotation.z=sd*0.25; /* 袖口滚边 */}
+      const backPanel=addG(new THREE.SphereGeometry(0.58,40,30),teal,0,1.16,-0.22,1.02,1.0,0.72);
+      const hood=addG(new THREE.SphereGeometry(0.30,32,24),tealD,0,1.62,-0.34,1.15,0.72,0.62);
+      const hoodTrim=addG(new THREE.TorusGeometry(0.27,0.04,14,32),cream,0,1.64,-0.38,1.1,0.75,1);
+      hoodTrim.rotation.x=0.5;
+      const hem=addG(new THREE.TorusGeometry(0.56,0.05,14,44),tealD,0,0.68,-0.04,1,0.62,0.88);
+      hem.rotation.x=Math.PI/2;
+      /* 背包:主体+翻盖+福字贴+侧兜+肩带+拉链 */
+      const bp=addG(new THREE.SphereGeometry(0.34,36,28),M.red,0,1.12,-0.62,0.94,1.12,0.55);
+      const flap=addG(new THREE.SphereGeometry(0.30,32,22),M.redDark,0,1.36,-0.64,0.98,0.62,0.55);
+      const bpPatch=addG(new THREE.CircleGeometry(0.20,32),M.pack,0,1.10,-0.815);
+      bpPatch.rotation.y=Math.PI;
+      const bpZip=addG(new THREE.BoxGeometry(0.44,0.035,0.02),goldPlain,0,1.30,-0.80);
+      for(const sd of[-1,1]){
+        const side=addG(new THREE.SphereGeometry(0.13,24,18),teal,sd*0.34,0.94,-0.58,0.7,1.05,0.8);
+        const strap=addG(new THREE.TorusGeometry(0.30,0.045,12,30),M.redDark,sd*0.34,1.34,-0.28,0.55,1.15,1);
+        strap.rotation.y=sd*0.35;strap.rotation.x=0.25;}
+      const bpBottom=addG(new THREE.BoxGeometry(0.52,0.10,0.30),M.redDark,0,0.76,-0.60);
+      /* 腰包(前侧) */
+      const waist=addG(new THREE.SphereGeometry(0.17,28,20),tealD,0.34,0.72,0.36,1.25,0.72,0.62);
+      waist.rotation.y=-0.5;
+      const waistZip=addG(new THREE.BoxGeometry(0.26,0.03,0.02),goldPlain,0.36,0.76,0.47);
+      waistZip.rotation.y=-0.5;
+      /* 跑鞋+护腕:独立件,动画里FK跟随脚/手 */
+      for(const sd of[-1,1]){
+        const shoe=new THREE.Group();
+        const upper=new THREE.Mesh(new THREE.SphereGeometry(0.16,30,22),shoeRed);
+        upper.scale.set(0.92,0.62,1.75);upper.position.set(0,0.055,0.05);upper.castShadow=true;shoe.add(upper);
+        const toeCap=new THREE.Mesh(new THREE.SphereGeometry(0.145,28,20),cream);
+        toeCap.scale.set(0.94,0.55,0.9);toeCap.position.set(0,0.045,0.24);shoe.add(toeCap);
+        const sole=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.05,0.52),soleM);
+        sole.position.set(0,-0.015,0.06);sole.castShadow=true;shoe.add(sole);
+        const stripe=new THREE.Mesh(new THREE.BoxGeometry(0.285,0.045,0.10),cream);
+        stripe.position.set(0,0.07,-0.02);stripe.rotation.x=0.2;shoe.add(stripe);
+        const heel=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.13,0.08),M.redDark);
+        heel.position.set(0,0.06,-0.20);shoe.add(heel);
+        for(let l=0;l<3;l++){const lace=new THREE.Mesh(new THREE.BoxGeometry(0.17,0.022,0.035),cream);
+          lace.position.set(0,0.125-l*0.012,0.10+l*0.07);lace.rotation.x=-0.25;shoe.add(lace);}
+        shoe.scale.setScalar(gs);gear.add(shoe);outfit.shoes.push({g:shoe,sd});
+        const wrist=new THREE.Group();
+        const wb=new THREE.Mesh(new THREE.TorusGeometry(0.088,0.038,16,30),M.red);
+        wb.castShadow=true;wrist.add(wb);
+        const wbStripe=new THREE.Mesh(new THREE.TorusGeometry(0.090,0.014,10,30),cream);
+        wbStripe.position.y=0.035;wrist.add(wbStripe);
+        wrist.scale.setScalar(gs);gear.add(wrist);outfit.wrists.push({g:wrist,sd});}
+    }
+
+    wrap.add(gear);wrap.userData={tails,charm,scarf,outfit,gs};
     hero.add(wrap);
     assetWraps[key]=wrap;setSkin(skin);
   },err=>{console.error('asset '+key+' load fail',err);assetFailed[key]=true;setSkin(skin);});
@@ -1529,7 +1611,7 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
     aw.rotation.z=G.laneVel*0.02+(laughing?Math.sin(laughPh)*0.06:
       run&&G.y===0&&G.slide<=0?Math.sin(ph)*0.075:0);
     aw.position.y=(laughing?Math.abs(Math.sin(laughPh))*0.06:
-      run&&G.y===0&&G.slide<=0?(-0.035+Math.abs(Math.sin(ph))*0.115):0)-G.slideBlend*0.30-G.landed*0.05;
+      run&&G.y===0&&G.slide<=0?(-0.05+Math.pow(Math.abs(Math.sin(ph)),1.6)*0.17):0)-G.slideBlend*0.30-G.landed*0.05; /* 腾空相抬升,支撑相下压 */
     const ud=aw.userData;
     if(ud.tails)ud.tails.forEach((t,k)=>{t.rotation.x=(laughing?0.2:0.85)+Math.sin(G.time*7+k*1.7)*0.2+(run?G.speed*0.014:0);
       t.rotation.z=Math.sin(G.time*5.3+k*2.1)*0.16;});
@@ -1543,32 +1625,36 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
     if(u<=u1)return v0+(v1-v0)*_ss((u-u0)/Math.max(u1-u0,1e-4));}return keys.at(-1)[1];};
   const gait=(u,amp,asym)=>({
     hip:_key(u,[[0,-amp],[0.14,-amp*0.55],[0.30,amp*0.25],[0.42,amp*0.88],[0.58,amp*0.35],[0.74,-amp*0.55],[0.88,-amp*0.95],[1,-amp]])*(1+asym),
-    knee:_key(u,[[0,0.28],[0.14,0.52],[0.30,0.22],[0.42,0.30],[0.58,0.95],[0.72,1.18],[0.86,0.55],[1,0.28]])});
-  {const T={hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04,twist:0};
-   if(laughing&&G.mode==='ready'){const b=Math.sin(laughPh);
-     T.shL=T.shR=-0.52+b*0.07;T.elL=T.elR=-1.28+b*0.10;T.lean=0.14+b*0.045;T.head=b*0.10;
-     T.hipL=T.hipR=0.05;T.kneeL=T.kneeR=0.10;T.armOut=-0.22;}
+    knee:_key(u,[[0,0.28],[0.14,0.52],[0.30,0.22],[0.42,0.30],[0.58,0.95],[0.72,1.18],[0.86,0.55],[1,0.28]]),
+    ank:_key(u,[[0,-0.30],[0.10,-0.05],[0.22,0.18],[0.36,0.42],[0.44,0.62],[0.56,0.10],[0.72,-0.18],[0.88,-0.34],[1,-0.30]])}); /* 脚掌:落地背屈->滚动->蹬离跖屈->腾空勾脚 */
+  {const T={hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,ankL:0,ankR:0,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04,twist:0,belly:0};
+   if(laughing&&G.mode==='ready'){const b=Math.sin(laughPh),b2=Math.sin(laughPh*0.5);
+     T.shL=-0.52+b*0.09;T.shR=-0.46+b*0.07;T.elL=-1.32+b*0.13;T.elR=-1.22+b*0.10;
+     T.lean=0.16+b*0.06;T.head=-0.10+b*0.13;T.twist=b2*0.06;T.belly=Math.sin(laughPh-0.9)*0.028;
+     T.hipL=0.08+b*0.04;T.hipR=0.03+b*0.04;T.kneeL=0.16+Math.max(0,b)*0.10;T.kneeR=0.12+Math.max(0,b)*0.08;
+     T.ankL=T.ankR=-0.08;T.armOut=-0.18;}
    else if(G.mode==='over'){T.shL=-1.5;T.shR=-1.15;T.elL=-0.4;T.elR=-0.7;
      T.hipL=-0.35;T.hipR=0.25;T.kneeL=0.5;T.kneeR=0.3;T.lean=-0.1;T.armOut=0.65;}
-   else if(G.slide>0){T.hipL=-1.18;T.hipR=-0.92;T.kneeL=0.12;T.kneeR=0.55;T.shL=1.0;T.shR=0.8;T.elL=0.05;T.elR=0.25;T.lean=-0.42;T.head=0.36;T.armOut=0.72;T.legOut=1.0;T.twist=0.30;}
+   else if(G.slide>0){T.hipL=-1.24;T.hipR=-0.88;T.kneeL=0.10;T.kneeR=0.62;T.ankL=0.55;T.ankR=0.30;T.shL=1.05;T.shR=0.75;T.elL=0.05;T.elR=0.30;T.lean=-0.44;T.head=0.38;T.armOut=0.80;T.legOut=1.28;T.twist=0.40;T.belly=-0.02;}
    else if(G.y>0.05){const up=G.vy>0;
-     T.hipR=up?-0.78:-0.45;T.kneeR=up?1.0:0.55;T.hipL=up?0.38:0.15;T.kneeL=0.35;
+     T.hipR=up?-0.78:-0.45;T.kneeR=up?1.0:0.55;T.hipL=up?0.38:0.15;T.kneeL=0.35;T.ankR=up?0.45:-0.25;T.ankL=up?0.35:-0.30;T.belly=up?-0.018:0.022;
      T.shL=T.shR=up?-2.0:-1.35;T.elL=T.elR=-0.45;T.lean=up?0.10:0.20;T.head=-0.06;T.armOut=0.55;T.legOut=0.14;}
    else if(run){const amp=0.72+Math.min(0.16,G.speed*0.005);
      const uL=((ph/(Math.PI*2))%1+1)%1,uR=(uL+0.5)%1;
      const gL=gait(uL,amp,0.03),gR=gait(uR,amp,-0.03);
-     T.hipL=gL.hip;T.hipR=gR.hip;T.kneeL=gL.knee;T.kneeR=gR.knee;
+     T.hipL=gL.hip;T.hipR=gR.hip;T.kneeL=gL.knee;T.kneeR=gR.knee;T.ankL=gL.ank;T.ankR=gR.ank;
      const aL=Math.sin(ph-0.4),aR=Math.sin(ph+Math.PI-0.4);
-     T.shL=aL*0.72;T.shR=aR*0.72;
-     T.elL=-0.80-Math.max(0,aL)*0.38;T.elR=-0.80-Math.max(0,aR)*0.38;
-     T.twist=Math.sin(ph)*0.14;
-     T.lean=0.15+Math.min(0.10,G.speed*0.003)+Math.sin(ph*2-0.6)*0.02;
-     T.head=-0.04+Math.sin(ph*2)*0.03;T.armOut=0.32;T.legOut=0.06;}
+     T.shL=aL*0.88;T.shR=aR*0.88;
+     T.elL=-0.92-Math.max(0,aL)*0.42;T.elR=-0.92-Math.max(0,aR)*0.42;
+     T.twist=Math.sin(ph)*0.15;T.belly=Math.sin(ph*2-1.15)*0.020-G.landed*0.03;
+     T.lean=0.18+Math.min(0.12,G.speed*0.004)+Math.sin(ph*2-0.6)*0.025;
+     T.head=-0.05+Math.sin(ph*2)*0.03;T.armOut=0.68;T.legOut=0.10;}
    const kk=1-Math.exp(-(G.slide>0?22:run&&G.y===0?28:15)*dt);
    for(const n in T)pose[n]+=(T[n]-pose[n])*kk;
    for(const sh of assetShaders){
      sh.uniforms.uHipL.value=pose.hipL;sh.uniforms.uHipR.value=pose.hipR;
      sh.uniforms.uKneeL.value=pose.kneeL;sh.uniforms.uKneeR.value=pose.kneeR;
+     if(sh.uniforms.uAnkL){sh.uniforms.uAnkL.value=pose.ankL;sh.uniforms.uAnkR.value=pose.ankR;sh.uniforms.uBelly.value=pose.belly;}
      sh.uniforms.uShL.value=pose.shL;sh.uniforms.uShR.value=pose.shR;
      sh.uniforms.uElL.value=pose.elL;sh.uniforms.uElR.value=pose.elR;
      sh.uniforms.uLean.value=pose.lean;sh.uniforms.uHead.value=pose.head;sh.uniforms.uArmOut.value=pose.armOut;sh.uniforms.uLegOut.value=pose.legOut;if(sh.uniforms.uTwist)sh.uniforms.uTwist.value=pose.twist||0;}}
@@ -1619,13 +1705,36 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
    const targetRoll=Math.max(-0.3,Math.min(0.3,G.laneVel*0.05));
    G.rollVel+=((targetRoll-G.rollSpring)*70-G.rollVel*9)*dt;G.rollSpring+=G.rollVel*dt;
    if(assetWraps[skin]){assetWraps[skin].position.y+=G.springY;
-     assetWraps[skin].rotation.z+=G.rollSpring*0.55;}}
+     assetWraps[skin].rotation.z+=G.rollSpring*0.55;
+     const sc=assetWraps[skin].userData.scarf;
+     if(sc){G.scarfV=((G.scarfV||0)+(((run?-0.22:0)-G.springY*2.2-(G.scarfX||0))*55-(G.scarfV||0)*7)*dt);
+       G.scarfX=(G.scarfX||0)+G.scarfV*dt;
+       sc.rotation.x=Math.PI/2.3+G.scarfX;sc.rotation.z=G.rollSpring*0.8;}
+     const of=assetWraps[skin].userData.outfit,ogs=assetWraps[skin].userData.gs||1;
+     if(of&&of.shoes){const rotXV=(v,a)=>{const c=Math.cos(a),sn=Math.sin(a);
+         return[v[0],v[1]*c-v[2]*sn,v[1]*sn+v[2]*c];};
+       for(const sh2 of of.shoes){const sd=sh2.sd;
+         const hipA=sd<0?pose.hipL:pose.hipR,kneeA=sd<0?pose.kneeL:pose.kneeR,ankA=sd<0?pose.ankL:pose.ankR;
+         const hip=[sd*0.26,0.874,0];
+         let knee=rotXV([sd*0.04,-0.437,0],hipA);knee=[hip[0]+knee[0],hip[1]+knee[1],hip[2]+knee[2]];
+         let ank=rotXV([sd*0.02,-0.374,0.042],hipA+kneeA);ank=[knee[0]+ank[0],knee[1]+ank[1],knee[2]+ank[2]];
+         sh2.g.position.set((ank[0]+sd*Math.sin(pose.legOut)*0.35)*ogs,(ank[1]+0.045)*ogs,ank[2]*ogs);
+         sh2.g.rotation.set(hipA+kneeA+ankA,0,sd*pose.legOut*0.55);}
+       for(const wr of of.wrists){const sd=wr.sd;
+         const shA=sd<0?pose.shL:pose.shR,elA=sd<0?pose.elL:pose.elR;
+         const sho=[sd*0.48,1.456,0];
+         let elb=rotXV([sd*0.10,-0.374,0],shA);elb=[sho[0]+elb[0],sho[1]+elb[1],sho[2]+elb[2]];
+         let hand=rotXV([-sd*0.06,-0.333,0.062],shA+elA);hand=[elb[0]+hand[0],elb[1]+hand[1],elb[2]+hand[2]];
+         wr.g.position.set((hand[0]+sd*Math.sin(pose.armOut)*0.26)*ogs,(hand[1]+0.17)*ogs,hand[2]*ogs);
+         wr.g.rotation.set(Math.PI/2+shA+elA,0,0);}
+       for(const sd of[-1,1]){const kn=of['knot'+sd];
+         if(kn){kn.rotation.x=0.35+(run?0.55+Math.sin(G.time*9+sd)*0.18:Math.sin(laughPh+sd)*0.12);}}}}}
   /* 相机:低机位近跟随,角色占下三分之一 */
   G.shake=Math.max(0,G.shake-dt*1.6);
   const shx=(Math.random()-0.5)*G.shake*0.5,shy=(Math.random()-0.5)*G.shake*0.5;
   G.landDip=Math.max(0,G.landDip-dt*0.5);
-  camera.position.set(G.x*0.42+shx,4.48+G.y*0.18-G.landDip-G.slideBlend*0.42+shy,dz-9.2+G.slideBlend*0.65);
-  camera.lookAt(G.x*0.65,1.94+G.y*0.3-G.slideBlend*0.46,dz+13);
+  camera.position.set(G.x*0.42+G.slideBlend*1.15+shx,4.48+G.y*0.18-G.landDip-G.slideBlend*0.55+shy,dz-9.2+G.slideBlend*0.65);
+  camera.lookAt(G.x*0.65+G.slideBlend*0.35,1.94+G.y*0.3-G.slideBlend*0.46,dz+13); /* 滑铲镜头侧移露脚 */
   const targetFov=58+(run?Math.min(7,Math.max(0,G.speed-13)*0.45):0);
   if(Math.abs(camera.fov-targetFov)>0.05){camera.fov+=(targetFov-camera.fov)*dt*3;camera.updateProjectionMatrix();}
   sky.position.set(camera.position.x,0,dz+10);
