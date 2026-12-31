@@ -7,12 +7,12 @@ html,body{height:100%;overflow:hidden;background:#0a1230;font-family:-apple-syst
 #cv{position:fixed;inset:0;width:100%;height:100%;display:block}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:4;background:radial-gradient(ellipse at 50% 42%,transparent 62%,rgba(6,4,24,.30) 100%)}
 .panel{position:fixed;left:16px;right:76px;top:calc(env(safe-area-inset-top,0px) + 52px);color:#fff;pointer-events:none;z-index:5}
-h1{font-size:40px;font-weight:900;letter-spacing:1px;text-shadow:0 3px 0 #8a1420,0 6px 22px rgba(0,0,0,.55)}
+h1{font-size:34px;font-weight:900;letter-spacing:1px;text-shadow:0 3px 0 #8a1420,0 6px 22px rgba(0,0,0,.55)}
 h1 b{color:#ffd23e}
 .sub{display:inline-block;white-space:nowrap;margin-top:7px;background:rgba(140,18,34,.72);border:1px solid rgba(255,210,62,.75);color:#ffe9a8;padding:4px 11px;border-radius:999px;font-size:13px;font-weight:700;backdrop-filter:blur(4px)}
-.hint{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 198px);z-index:5;background:rgba(14,10,34,.5);border:1px solid rgba(255,210,62,.42);border-radius:999px;color:#ffe9c8;padding:6px 12px;font-size:12.5px;font-weight:700;pointer-events:none;backdrop-filter:blur(4px)}
+.hint{position:fixed;left:50%;transform:translateX(-50%);white-space:nowrap;bottom:calc(env(safe-area-inset-bottom,0px) + 178px);z-index:5;background:none;border:none;color:rgba(255,233,200,.92);padding:0;font-size:12.5px;text-shadow:0 2px 8px rgba(0,0,0,.8);font-weight:700;pointer-events:none;backdrop-filter:blur(4px)}
 .hint small{display:none}
-#hud{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:5;color:#fff;font-size:16px;background:rgba(14,10,34,.46);border-radius:14px;padding:5px 12px 7px;backdrop-filter:blur(4px);font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none}
+#hud{position:fixed;left:14px;top:calc(env(safe-area-inset-top,0px) + 52px);z-index:5;color:#fff;font-size:15px;background:rgba(14,10,34,.38);border:1px solid rgba(255,210,62,.28);border-radius:14px;padding:5px 12px 7px;backdrop-filter:blur(4px);font-weight:900;text-shadow:0 2px 10px rgba(0,0,0,.7);pointer-events:none}
 #hud b{color:#ffd23e;font-size:22px}#hud small{display:block;font-size:12px;color:#ffe9c8}
 #toast{position:fixed;left:16px;top:calc(env(safe-area-inset-top,0px) + 104px);z-index:6;background:rgba(200,30,46,.92);border:1.5px solid #ffd23e;color:#fff;border-radius:999px;padding:7px 16px;font-weight:800;opacity:0;transition:opacity .25s;pointer-events:none}
 #toast.on{opacity:1}
@@ -37,12 +37,9 @@ h1 b{color:#ffd23e}
 <button id="again">再冲一次</button><button id="copy">复制晒成绩</button></div>
 <div id="errBox" style="display:none;position:fixed;inset:auto 20px 140px 20px;z-index:20;background:rgba(24,10,44,.95);border:2px solid #ffd23e;border-radius:18px;color:#fff;padding:18px;text-align:center;font-weight:800">
 游戏加载出了点问题<br><button onclick="location.reload()" style="margin-top:12px;background:#c81e2e;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:900">重新加载</button></div>
-<script src="data-rogue_b64-1.js?v=20261231big1"></script>
-<script src="data-frog_b64-1.js?v=20261231big1"></script>
-<script src="data-frog_b64-2.js?v=20261231big1"></script>
-<script src="data-bear_b64-1.js?v=20261231big1"></script>
-<script src="data-bear_b64-2.js?v=20261231big1"></script>
-<script src="data-bear_b64-3.js?v=20261231big1"></script>
+<script src="data-rogue_b64-1.js?v=20261231fix2"></script>
+<script src="data-frog_b64-1.js?v=20261231fix2"></script>
+<script src="data-bear_b64-1.js?v=20261231fix2"></script>
 <script>
 window.__gameBooted=false;
 window.addEventListener('error',function(){if(!window.__gameBooted)document.getElementById('errBox').style.display='block';});
@@ -146,8 +143,8 @@ moon.shadow.mapSize.set(1024,1024);
 Object.assign(moon.shadow.camera,{left:-11,right:11,top:18,bottom:-8,near:2,far:80});
 moon.shadow.bias=-0.0004;moon.shadow.normalBias=0.02;moon.shadow.radius=4;
 scene.add(moon,moon.target);
-const warm=new THREE.PointLight(0xff8f30,105,36,1.7);warm.position.set(0,6,6);scene.add(warm);
-const rim=new THREE.PointLight(0xffc46b,50,20,1.8);rim.position.set(0,4,-6);scene.add(rim);
+const warm=new THREE.PointLight(0xff8f30,20,30,1.8);warm.position.set(0,6,6);scene.add(warm);
+const rim=new THREE.PointLight(0xffc46b,13,18,1.8);rim.position.set(0,4,-6);scene.add(rim);
 try{const pm=new THREE.PMREMGenerator(renderer);const es=new THREE.Scene();
  es.background=new THREE.Color(0x1d2c4e);
  const glow=(c,x,y,z,w,h)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),
@@ -163,11 +160,11 @@ function canvasTex(w,h,fn,rx=1,ry=1){const c=document.createElement('canvas');c.
 let _s=7;const srnd=()=>{_s=(_s*16807)%2147483647;return _s/2147483647;};
 /* 石板路:大块青石+缝+磨损+中央红毯边 */
 const roadTex=canvasTex(512,512,(g,w,h)=>{
-  g.fillStyle='#262233';g.fillRect(0,0,w,h);
-  const rows=10,cols=8;
+  g.fillStyle='#171423';g.fillRect(0,0,w,h);
+  const rows=13,cols=9;
   for(let r=0;r<rows;r++)for(let c=0;c<cols;c++){
     const x=c*w/cols+(r%2?14:-6),y=r*h/rows,ww=w/cols-8,hh=h/rows-8;
-    const l=14+srnd()*7;
+    const l=13.5+srnd()*6;
     const gr=g.createLinearGradient(x,y,x,y+hh);
     const hue=srnd()<0.45?246:232;
     gr.addColorStop(0,`hsl(${hue},${hue>240?20:24}%,${l+6}%)`);gr.addColorStop(1,`hsl(${hue+4},26%,${l-2}%)`);
@@ -179,12 +176,12 @@ const roadTex=canvasTex(512,512,(g,w,h)=>{
       let cx=x+srnd()*ww,cy=y+6;g.moveTo(cx,cy);
       for(let k=0;k<4;k++){cx+=(srnd()-0.5)*36;cy+=hh/4;g.lineTo(cx,cy);}g.stroke();}}
   /* 车道线改为实例虚线,不烘焙进贴图防印刷重复感 */
-},1,3);
+},1,4);
 const roadRoughTex=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#e8e8e8';g.fillRect(0,0,w,h);
   for(let i=0;i<46;i++){const x=srnd()*w,y=srnd()*h,r=22+srnd()*72;
     const gr=g.createRadialGradient(x,y,2,x,y,r);
     gr.addColorStop(0,'rgba(150,150,150,.85)');gr.addColorStop(1,'rgba(150,150,150,0)');
-    g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*0.55,srnd()*3,0,7);g.fill();}},1,3);
+    g.fillStyle=gr;g.beginPath();g.ellipse(x,y,r,r*0.55,srnd()*3,0,7);g.fill();}},1,4);
 const walkTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#4a3040';g.fillRect(0,0,w,h);
   for(let r=0;r<4;r++)for(let c=0;c<2;c++){const l=20+srnd()*8;
     g.fillStyle=`hsl(340,24%,${l}%)`;g.beginPath();
@@ -362,7 +359,7 @@ const SHOPS=[['#5e2a44','福满楼','#c81e2e'],['#3e2c5e','春茶馆','#1e7a6e']
 const facadeMats=SHOPS.map(([wall,sign,aw])=>{
   const tex=facadeTex(wall,sign,aw);
   return {front:new THREE.MeshStandardMaterial({map:tex.map,emissive:0xffffff,emissiveMap:tex.emissive,
-      emissiveIntensity:2.6,roughness:0.82,envMapIntensity:0.35}),
+      emissiveIntensity:1.85,roughness:0.82,envMapIntensity:0.35}),
     awning:new THREE.MeshStandardMaterial({map:awningTex(aw,'#fff3d6'),roughness:0.92,envMapIntensity:0.25,side:THREE.DoubleSide})};});
 const glassMat=new THREE.MeshPhysicalMaterial({color:0xcfe4ff,transparent:true,opacity:0.14,roughness:0.05,metalness:0,clearcoat:1,envMapIntensity:1.7,depthWrite:false});
 const sideMat=new THREE.MeshStandardMaterial({color:0x2c1e3e,roughness:0.88,envMapIntensity:0.3});
@@ -400,12 +397,12 @@ const neonSignMats=['福','茶','灯','面'].map((ch,i)=>{const tex=canvasTex(12
     g.font='900 84px sans-serif';g.textAlign='center';g.textBaseline='middle';
     g.fillText(ch,w/2,h/2);});
   return new THREE.MeshStandardMaterial({map:tex,emissive:0xffffff,emissiveMap:tex,emissiveIntensity:1.15,roughness:0.4,side:THREE.DoubleSide});});
-const dashMat=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.42});
+const dashMat=new THREE.MeshBasicMaterial({color:0xffd98a,transparent:true,opacity:0.30});
 const carpetTex=canvasTex(128,256,(g,w,h)=>{g.fillStyle='#7e1220';g.fillRect(0,0,w,h);
   g.strokeStyle='#e8b83e';g.lineWidth=5;g.strokeRect(7,7,w-14,h-14);
   g.fillStyle='rgba(255,210,62,.8)';g.font='900 54px sans-serif';g.textAlign='center';
-  g.save();g.translate(w,0);g.scale(-1,1);g.fillText('福',w/2,86);g.fillText('福',w/2,214);g.restore();},1,3);
-const carpetMat=new THREE.MeshStandardMaterial({map:carpetTex,roughness:0.55,envMapIntensity:0.5,transparent:true,opacity:0.78});
+  g.save();g.translate(w,0);g.scale(-1,1);g.font='900 64px sans-serif';g.fillText('福',w/2,150);g.restore();},1,3);
+const carpetMat=new THREE.MeshStandardMaterial({map:carpetTex,roughness:0.55,envMapIntensity:0.5,transparent:true,opacity:0.60});
 const goodsMats=[0xff8a3c,0xffd23e,0xe83a4e,0x7ac74e,0xfff3d6].map(c=>
   new THREE.MeshStandardMaterial({color:c,roughness:0.45}));
 const signTex=canvasTex(512,128,(gg,w,h)=>{gg.fillStyle='#8f1420';gg.fillRect(0,0,w,h);
@@ -586,7 +583,7 @@ function iShop(seg,i,s,u){
 function makeSeg(i){
   const g=new THREE.Group();
   iPlane('road',M.road,i,0,0,0,7.6,SEG,{rx:-Math.PI/2,recv:true});
-  iPlane('carpet',carpetMat,i,0,0.018,0,0.85,SEG,{rx:-Math.PI/2});
+  iPlane('carpet',carpetMat,i,0,0.018,0,0.58,SEG,{rx:-Math.PI/2});
   for(const dx of[-1.03,1.03])for(let k=0;k<6;k++)
     iPlane('dash',dashMat,i,dx,0.022,-5+k*2.2,0.09,1.1,{rx:-Math.PI/2});
   /* 井盖+排水沟:横向细节破空路 */
@@ -596,7 +593,7 @@ function makeSeg(i){
   {const fs=i%2?1:-1,fz=-3.5+((i*37)%7);
    iCylL('dark',M.dark,i,fs*4.55,3.1,fz,0.05,6.2);
    iCylL('dark',M.dark,i,fs*4.25,6.05,fz,0.035,0.75,{rz:Math.PI/2});
-   iLantern(i,fs*3.95,5.45,fz,1.45,i%3,1.5);}
+   iLantern(i,fs*4.35,5.6,fz,1.05,i%3,1.1);}
   for(const s of[-1,1]){
     iBox('walk',M.walk,i,s*5.4,0.13,0,3.2,0.26,SEG,{recv:true});
     iBox('curb',M.curb,i,s*3.9,0.15,0,0.22,0.3,SEG);
@@ -625,7 +622,7 @@ function makeSeg(i){
     if(k%3===1)iPlane('glow',glowPlaneMat,i,x,y,SEG/2-1.4,0.8,0.8);}
   for(const s of[-1,1]){iLantern(i,s*5.1,6.9,-SEG/2+0.6,1.35,s<0?0:1,1.3);
     iCylL('dark',M.dark,i,s*5.1,8.6,-SEG/2+0.6,0.02,2.6);}
-  if(i%3===2)iArch(i,SEG/2-0.4,g);
+  if(i%5===3)iArch(i,SEG/2-0.4,g);
   g.position.z=i*SEG;scene.add(g);return g;
 }
 for(let i=0;i<NSEG;i++)segs.push(makeSeg(i));
@@ -873,6 +870,7 @@ function setSkin(next){skin=next;
   if(btn)btn.textContent='皮肤·'+({frog:'奶蛙',bear:'奶熊',rogue:'侠客'}[skin]||skin);}
 /* 用户资产包 GLB(奶蛙/奶熊):真模型替换自建丑模型。无骨骼/无动画,靠全身弹跳摆动跑步。 */
 const assetShaders=[];
+const pose={hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04};
 function loadAsset(b64,key,targetH){try{
   const bin=atob(b64),bytes=new Uint8Array(bin.length);
   for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
@@ -885,45 +883,67 @@ function loadAsset(b64,key,targetH){try{
         /* 资产原材质不受光(frog烘焙emissive/bear unlit),转PBR受光与场景光影统一 */
         const tex=src.map||src.emissiveMap||null;
         const mat=new THREE.MeshPhysicalMaterial({map:tex,emissive:0xffffff,
-          emissiveMap:tex,emissiveIntensity:0.30,roughness:0.5,metalness:0,
-          clearcoat:0.25,clearcoatRoughness:0.6,envMapIntensity:0.55});
-        /* 无骨骼单mesh:顶点着色器按空间区域做腿/臂反相摆动(果冻式,非真骨骼) */
+          emissiveMap:tex,emissiveIntensity:0.18,roughness:0.62,metalness:0,
+          clearcoat:0.08,clearcoatRoughness:0.7,envMapIntensity:0.4});
+        /* 真骨骼平滑蒙皮:单mesh无骨骼,按骨骼线段距离算权重(宽过渡带+归一化),
+           躯干/头刚性为主,肢体绕髋/膝/肩/肘关节转;权重处处连续,极端姿态不断裂。
+           旧版bug:uH/uW用世界尺寸而position是几何局部坐标(frog差2倍),mask罩住躯干撕裂。 */
+        o.geometry.computeBoundingBox();
+        const gb=o.geometry.boundingBox,gsz=new THREE.Vector3(),gct=new THREE.Vector3();
+        gb.getSize(gsz);gb.getCenter(gct);
+        const kq=targetH/Math.max(gsz.y,0.001); /* 局部->角色空间(高=targetH) */
+        const boneX=key==='bear'?[0.34,0.38,0.62,0.78]:[0.26,0.30,0.48,0.58];
         mat.onBeforeCompile=sh=>{
-          sh.uniforms.uPhase={value:0};sh.uniforms.uRun={value:0};
-          sh.uniforms.uJump={value:0};sh.uniforms.uSlide={value:0};
-          sh.uniforms.uLaugh={value:0};sh.uniforms.uTime={value:0};
-          sh.uniforms.uH={value:Math.max(size0.y,0.001)};
-          sh.uniforms.uW={value:Math.max(size0.x/2,0.001)};
-          sh.vertexShader=('uniform float uPhase;uniform float uRun;uniform float uJump;'
-            +'uniform float uSlide;uniform float uLaugh;uniform float uTime;uniform float uH;uniform float uW;\n'
-            +'vec3 rotYZ(vec3 p,float py,float a){float c=cos(a),sn=sin(a);'
-            +'float y=p.y-py;return vec3(p.x,py+y*c-p.z*sn,y*sn+p.z*c);}\n')
+          sh.uniforms.uCenter={value:new THREE.Vector3(gct.x,gb.min.y,gct.z)};
+          sh.uniforms.uK={value:kq};sh.uniforms.uHq={value:targetH};
+          sh.uniforms.uBoneX={value:new THREE.Vector4(...boneX)};
+          for(const n of['uHipL','uHipR','uKneeL','uKneeR','uShL','uShR','uElL','uElR','uLean','uHead','uArmOut','uLegOut'])
+            sh.uniforms[n]={value:0};
+          sh.vertexShader=('uniform vec3 uCenter;uniform float uK;uniform float uHq;uniform vec4 uBoneX;'
+            +'uniform float uHipL;uniform float uHipR;uniform float uKneeL;uniform float uKneeR;'
+            +'uniform float uShL;uniform float uShR;uniform float uElL;uniform float uElR;'
+            +'uniform float uLean;uniform float uHead;uniform float uArmOut;uniform float uLegOut;\n'
+            +'vec3 rotZ(vec3 p,vec3 piv,float a){float c=cos(a),sn=sin(a);vec3 d=p-piv;'
+            +'return piv+vec3(d.x*c-d.y*sn,d.x*sn+d.y*c,d.z);}\n'
+            +'vec3 rotX(vec3 p,vec3 piv,float a){float c=cos(a),sn=sin(a);vec3 d=p-piv;'
+            +'return piv+vec3(d.x,d.y*c-d.z*sn,d.y*sn+d.z*c);}\n'
+            +'float segD(vec3 p,vec3 a,vec3 b){vec3 ab=b-a;float t=clamp(dot(p-a,ab)/dot(ab,ab),0.0,1.0);'
+            +'return length(p-(a+ab*t));}\n'
+            +'float gw(float d,float sig){return exp(-d*d/(2.0*sig*sig));}\n')
             +sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-            {float hgt=clamp(position.y/uH,0.0,1.0);
-             float side=position.x>=0.0?1.0:-1.0;
-             float ax=abs(position.x)/uW;
-             float legMask=smoothstep(0.46,0.10,hgt)*smoothstep(0.02,0.22,ax);
-             float shinMask=smoothstep(0.26,0.04,hgt)*smoothstep(0.02,0.22,ax);
-             float armMask=smoothstep(0.48,0.66,hgt)*smoothstep(0.98,0.82,hgt)*smoothstep(0.50,0.86,ax);
-             float hipY=uH*0.44,shY=uH*0.70,kneeY=uH*0.24;
-             /* 跑步:腿反相摆+屈膝,臂反相摆 */
-             float legA=-sin(uPhase+side*3.14159)*0.85*uRun;
-             float kneeA=max(0.0,sin(uPhase+side*3.14159-1.15))*0.95*uRun;
-             float armA=sin(uPhase+side*3.14159)*0.80*uRun;
-             /* 跳跃:一腿前屈一腿后伸,双臂举起 */
-             legA+=uJump*(side>0.0?-0.95:0.55);
-             kneeA+=uJump*(side>0.0?1.25:0.30);
-             armA+=uJump*(-2.35);
-             /* 滑铲:双腿前伸,双臂后撑 */
-             legA+=uSlide*(-1.25);kneeA+=uSlide*0.15;armA+=uSlide*0.95;
-             /* 捧腹大笑:双臂收向肚子 */
-             armA+=uLaugh*(-0.75+sin(uTime*7.5)*0.10);
-             vec3 p1=rotYZ(transformed,hipY,legA*legMask);
-             p1=rotYZ(p1,kneeY,kneeA*shinMask);
-             p1=rotYZ(p1,shY,armA*armMask);
-             p1.x-=side*armMask*uLaugh*uW*0.35;
-             p1.x+=side*armMask*uRun*abs(sin(uPhase+side*3.14159))*uW*0.22;
-             transformed=p1;}`);
+            {vec3 q=(position-uCenter)*uK; float H=uHq;
+             vec3 pelvis=vec3(0.0,H*0.42,0.0),neck=vec3(0.0,H*0.80,0.0);
+             float wTorso=gw(segD(q,pelvis,neck),H*0.17)*0.55;
+             float wHead=gw(segD(q,neck,vec3(0.0,H*0.99,0.0)),H*0.11)*0.8
+                        *smoothstep(H*0.70,H*0.84,q.y);
+             vec3 pTorso=rotX(q,pelvis,uLean);
+             vec3 pHead=rotX(rotX(q,neck,uHead),pelvis,uLean);
+             vec3 acc=pTorso*wTorso+pHead*wHead; float wSum=wTorso+wHead;
+             for(int i=0;i<2;i++){float sd=i==0?-1.0:1.0;
+               float hipA=i==0?uHipL:uHipR,kneeA=i==0?uKneeL:uKneeR;
+               float shA=i==0?uShL:uShR,elA=i==0?uElL:uElR;
+               vec3 hip=vec3(sd*uBoneX.x,H*0.42,0.0),knee=vec3(sd*uBoneX.y,H*0.21,0.0);
+               vec3 ankle=vec3(sd*(uBoneX.y+0.02),H*0.03,H*0.02);
+               vec3 sho=vec3(sd*uBoneX.z,H*0.70,0.0),elb=vec3(sd*uBoneX.w,H*0.52,0.0);
+               vec3 hand=vec3(sd*(uBoneX.w-0.06),H*0.36,H*0.03);
+               float sideGate=sd<0.0?1.0-smoothstep(-H*0.03,H*0.05,q.x)
+                                     :smoothstep(-H*0.05,H*0.03,q.x);
+               float wThigh=gw(segD(q,hip,knee),H*0.105)*sideGate
+                           *(1.0-smoothstep(H*0.50,H*0.62,q.y));
+               float wShin=gw(segD(q,knee,ankle),H*0.085)*sideGate
+                          *(1.0-smoothstep(H*0.34,H*0.46,q.y));
+               float wArm=gw(segD(q,sho,elb),H*0.085)*sideGate
+                         *smoothstep(H*0.34,H*0.46,q.y)*(1.0-smoothstep(H*0.82,H*0.92,q.y));
+               float wFore=gw(segD(q,elb,hand),H*0.075)*sideGate
+                          *smoothstep(H*0.24,H*0.36,q.y)*(1.0-smoothstep(H*0.66,H*0.78,q.y));
+               vec3 pThigh=rotX(rotZ(rotX(q,hip,hipA),hip,sd*uLegOut),pelvis,uLean);
+               vec3 pShin=rotX(rotZ(rotX(rotX(q,knee,kneeA),hip,hipA),hip,sd*uLegOut),pelvis,uLean);
+               vec3 pArm=rotX(rotZ(rotX(q,sho,shA),sho,sd*uArmOut),pelvis,uLean);
+               vec3 pFore=rotX(rotZ(rotX(rotX(q,elb,elA),sho,shA),sho,sd*uArmOut),pelvis,uLean);
+               acc+=pThigh*wThigh+pShin*wShin+pArm*wArm+pFore*wFore;
+               wSum+=wThigh+wShin+wArm+wFore;}
+             vec3 q2=acc/max(wSum,1e-4);
+             transformed=uCenter+q2/uK;}`);
           assetShaders.push(sh);};
         o.material=mat;}}});
     const bb=new THREE.Box3().setFromObject(model);
@@ -935,21 +955,21 @@ function loadAsset(b64,key,targetH){try{
     const wrap=new THREE.Group();wrap.add(model);
     /* 背面挂件:红围巾+福字背包+小灯笼,奔跑背面不光秃 */
     const gear=new THREE.Group();const gs=targetH/2.08;
-    const scarf=new THREE.Mesh(new THREE.TorusGeometry(0.36*gs,0.085*gs,14,30),M.red);
-    scarf.rotation.x=Math.PI/2.15;scarf.position.set(0,targetH*0.77,0);scarf.scale.set(1,1,0.9);scarf.castShadow=true;gear.add(scarf);
+    const scarf=new THREE.Mesh(new THREE.TorusGeometry(0.27*gs,0.04*gs,14,30),M.red);
+    scarf.rotation.x=Math.PI/2.3;scarf.position.set(0,targetH*0.80,-0.03*gs);scarf.scale.set(1,1,0.88);scarf.castShadow=true;gear.add(scarf);
     const tails=[];
     for(let k=0;k<2;k++){const tail=new THREE.Group();
-      tail.position.set((k?0.48:-0.48)*gs,targetH*0.72,-0.46*gs);gear.add(tail);tails.push(tail);
-      const seg=new THREE.Mesh(new THREE.BoxGeometry(0.19*gs,0.62*gs,0.045),k?M.redDark:M.red);
+      tail.position.set((k?0.30:-0.30)*gs,targetH*0.74,-0.44*gs);tail.visible=false;gear.add(tail);tails.push(tail);
+      const seg=new THREE.Mesh(new THREE.BoxGeometry(0.14*gs,0.55*gs,0.04),k?M.redDark:M.red);
       seg.position.y=-0.3*gs;seg.castShadow=true;tail.add(seg);
       const tip=new THREE.Mesh(new THREE.BoxGeometry(0.19*gs,0.07*gs,0.05),goldPlain);
       tip.position.y=-0.62*gs;tail.add(tip);}
-    const pack=new THREE.Mesh(new THREE.SphereGeometry(0.37*gs,26,20),M.redDark);
-    pack.scale.set(0.92,1.08,0.52);pack.position.set(0,targetH*0.52,-0.58*gs);pack.castShadow=true;gear.add(pack);
-    const patch=new THREE.Mesh(new THREE.CircleGeometry(0.28*gs,28),M.pack);
-    patch.position.set(0,targetH*0.54,-0.76*gs);patch.rotation.y=Math.PI;gear.add(patch);
+    const pack=new THREE.Mesh(new THREE.SphereGeometry(0.24*gs,26,20),M.redDark);
+    pack.scale.set(0.92,1.08,0.45);pack.position.set(0,targetH*0.52,-0.48*gs);pack.castShadow=true;pack.visible=false;gear.add(pack); /* 背包红椭圆抢主体,背面回归资产原形 */
+    const patch=new THREE.Mesh(new THREE.CircleGeometry(0.185*gs,28),M.pack);
+    patch.position.set(0,targetH*0.54,-0.58*gs);patch.rotation.y=Math.PI;patch.visible=false;gear.add(patch);
     const charm=lantern(M.lanternY,0.42*gs,1.0);
-    charm.position.set(0.52*gs,targetH*0.30,-0.66*gs);gear.add(charm);
+    charm.position.set(0.20*gs,targetH*0.34,-0.54*gs);charm.scale.setScalar(0.72);charm.visible=false;gear.add(charm);
     wrap.add(gear);wrap.userData={tails,charm};
     hero.add(wrap);
     assetWraps[key]=wrap;setSkin(skin);
@@ -1045,8 +1065,8 @@ const OG={
   trainRoof:new THREE.CylinderGeometry(1.14,1.14,13.1,16,1,false,0,Math.PI),
   trainFace:new THREE.BoxGeometry(2.15,2.75,0.24),shield:new THREE.PlaneGeometry(1.6,0.85),
   headlamp:new THREE.SphereGeometry(0.19,14,10),wheel:new THREE.CylinderGeometry(0.36,0.36,0.16,14),
-  cow:new THREE.ConeGeometry(0.85,0.9,4),sign:new THREE.PlaneGeometry(1.2,0.6),
-  coinRing:new THREE.TorusGeometry(0.43,0.032,8,24)};
+  cow:new THREE.ConeGeometry(0.85,0.9,4),sign:new THREE.PlaneGeometry(1.45,0.72),
+  coinRing:new THREE.TorusGeometry(0.345,0.026,8,24)};
 const OM={
   stripe:new THREE.MeshStandardMaterial({map:stripeTex,roughness:0.45}),
   strip:new THREE.MeshBasicMaterial({map:poolTex,color:0xffd23e,transparent:true,opacity:0.4,blending:THREE.AdditiveBlending,depthWrite:false}),
@@ -1054,7 +1074,7 @@ const OM={
   shield:new THREE.MeshPhysicalMaterial({color:0xbfe2ff,transparent:true,opacity:0.85,roughness:0.06,metalness:0,clearcoat:1,envMapIntensity:1.6,emissive:0xffe9a8,emissiveIntensity:0.12}),
   headlamp:new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffdf8a,emissiveIntensity:2.0}),
   coinRing:new THREE.MeshStandardMaterial({color:0xffd23e,emissive:0xc8860e,emissiveIntensity:0.35,roughness:0.3,metalness:0.9,envMapIntensity:1.1}),
-  coin:new THREE.MeshStandardMaterial({map:coinTex,roughness:0.3,metalness:0.85,envMapIntensity:1.2,emissive:0x9a5e00,emissiveIntensity:0.38})};
+  coin:new THREE.MeshStandardMaterial({map:coinTex,roughness:0.3,metalness:0.85,envMapIntensity:1.2,emissive:0x9a5e00,emissiveIntensity:0.24})};
 function barrier(){const g=new THREE.Group();
   const bar=new THREE.Mesh(OG.bar,OM.stripe);
   bar.position.y=0.88;bar.castShadow=true;g.add(bar);
@@ -1122,11 +1142,11 @@ function hintSign(txt,color){let mat=_signMats.get(txt);
     _signMats.set(txt,mat);}
   const m=new THREE.Mesh(OG.sign,mat);m.rotation.y=Math.PI;return m;}
 const MAKERS={barrier,gate,crate,train};
-const coinGeo=new THREE.CylinderGeometry(0.39,0.39,0.11,20);
+const coinGeo=new THREE.CylinderGeometry(0.31,0.31,0.09,20);
 function coin(){const g=new THREE.Group();
   const m=new THREE.Mesh(coinGeo,OM.coin);
   m.rotation.set(Math.PI/2,0,Math.PI);g.add(m);
-  const gl=glowSprite(1.25,0.32);g.add(gl);
+  const gl=glowSprite(0.95,0.22);g.add(gl);
   const ring=new THREE.Mesh(OG.coinRing,OM.coinRing);
   g.add(ring);g.userData.ring=ring;return g;}
 /* 对象池:预建障碍/金币常驻场景(visible切换),条目对象同样复用 */
@@ -1201,7 +1221,7 @@ const store={get(){try{const v=+localStorage.getItem('parkour3d-best');return is
   set(v){try{localStorage.setItem('parkour3d-best',v);}catch(e){}}};
 const G={mode:'ready',dist:0,coins:0,best:store.get(),
   speed:0,lane:1,x:0,y:0,vy:0,slide:0,phase:0,obs:[],coinArr:[],nextRow:34,nextCoin:20,
-  shield:0,magnet:0,shake:0,mile:0,near:0,time:0,deadBy:'',landed:0,powerArr:[],nextPower:130,powerFlip:0,invuln:0,prevDist:0,bufUp:0,bufDown:0,slideAge:9,slideGrace:0,slowT:0,landDip:0,prevFree:1,rainAmt:0,hitstop:0,overT:0};
+  shield:0,magnet:0,shake:0,mile:0,near:0,time:0,deadBy:'',landed:0,jumpPeak:0,jumpAir:0,lastPeak:0,lastAir:0,powerArr:[],nextPower:130,powerFlip:0,invuln:0,prevDist:0,bufUp:0,bufDown:0,slideAge:9,slideGrace:0,slowT:0,landDip:0,prevFree:1,rainAmt:0,hitstop:0,overT:0};
 let seed=11;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return a+(seed/2147483647)*(b-a);};
 const $=id=>document.getElementById(id);
 function sfx(name){window.__sfx&&window.__sfx(name);}
@@ -1250,6 +1270,7 @@ function reset(){for(const o of G.obs)releaseObs(o);
   segs.forEach((sg,i)=>{sg.position.z=i*SEG;refreshSeg(i);});hero.rotation.set(0,0,0);
   if(mixer)mixer.stopAllAction();curClip='';clipLock=0;strafeT=0;
   if(frog.userData)frog.userData.faceT=0;
+  Object.assign(pose,{hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04});
   shieldBubble.visible=false;magnetRing.visible=false;
   $('over').classList.remove('on');$('hud').classList.add('hide');
   $('titlePanel').classList.remove('hide');$('hint').classList.remove('hide');
@@ -1270,7 +1291,7 @@ function die(by){if(G.shield>0){G.shield=0;G.invuln=0.9;G.shake=0.35;G.slowT=1;t
   $('overText').innerHTML=`跑了 <b>${Math.floor(G.dist)}</b> 米 · 福币 ${G.coins} · 擦身而过 ${G.near} 次<br>`+
     `最高纪录 ${G.best} 米${win?' · 称号「天选跨年跑者」':''}`;
   hud();}
-function doJump(){G.vy=10.5;G.slide=0;sfx('jump');puff(G.x,0.15,G.dist,10,2.4,1.4);}
+function doJump(){G.vy=9.35;G.jumpPeak=0;G.jumpAir=0;G.slide=0;sfx('jump');puff(G.x,0.15,G.dist,10,2.4,1.4);}
 function doSlide(){if(G.y>0.2){G.vy=-18;G.bufDown=0.3;}
   else if(G.slide<0.15){G.slide=Math.min(0.62,Math.max(0.36,8.5/Math.max(G.speed,8)));G.slideAge=0;sfx('slide');}}
 function act(a){if(G.mode==='ready'){start();act(a);return;}
@@ -1293,21 +1314,25 @@ function hud(force){const key=Math.floor(G.dist)+'|'+G.coins+'|'+G.shield+'|'+Ma
   (G.shield?' · 🛡护盾':'')+(G.magnet>0?' · 🧲磁铁'+Math.ceil(G.magnet)+'s':'')+`<small>最高 ${G.best} 米</small>`;}
 let ts=null;
 addEventListener('touchstart',e=>{if(ts)return;const t=e.changedTouches[0];
-  ts={id:t.identifier,x:t.clientX,y:t.clientY,t:Date.now(),moved:false};},{passive:true});
+  ts={id:t.identifier,x:t.clientX,y:t.clientY,sx:t.clientX,sy:t.clientY,t:Date.now(),moved:false,count:0};},{passive:true});
 addEventListener('touchmove',e=>{if(!ts)return;
   const t=[...e.changedTouches].find(c=>c.identifier===ts.id);if(!t)return;
   const dx=t.clientX-ts.x,dy=t.clientY-ts.y,ax=Math.abs(dx),ay=Math.abs(dy);
-  if(Math.max(ax,ay)>=28&&Math.max(ax,ay)>=Math.min(ax,ay)*1.2){
+  /* 一次手势默认只触发一次;连换第二道需总位移>170px且距首触发>180ms(明显长滑) */
+  const total=Math.hypot(t.clientX-ts.sx,t.clientY-ts.sy);
+  const canFire=ts.count===0||(total>170&&Date.now()-ts.t>180);
+  if(canFire&&Math.max(ax,ay)>=34&&Math.max(ax,ay)>=Math.min(ax,ay)*1.35){
     act(ax>ay?(dx>0?'right':'left'):(dy>0?'down':'up'));
-    ts.x=t.clientX;ts.y=t.clientY;ts.moved=true; /* 重锚:一次长滑可连换两道 */
+    ts.x=t.clientX;ts.y=t.clientY;ts.moved=true;ts.count++;
   }},{passive:true});
 addEventListener('touchcancel',()=>{ts=null;},{passive:true});
 addEventListener('touchend',e=>{if(!ts)return;
   const t=[...e.changedTouches].find(c=>c.identifier===ts.id);if(!t)return;
-  const dx=t.clientX-ts.x,dy=t.clientY-ts.y;
+  const dx=t.clientX-ts.sx,dy=t.clientY-ts.sy;
+  /* 已触发过的手势松手不再触发(旧版touchend重复act导致一次左滑跳两道) */
   if(!ts.moved&&Math.max(Math.abs(dx),Math.abs(dy))<12&&Date.now()-ts.t<250
      &&e.target===cv)act('up');
-  else if(Math.abs(dx)>Math.abs(dy))act(dx>0?'right':'left');else act(dy>0?'down':'up');ts=null;});
+  ts=null;});
 addEventListener('keydown',e=>{if(e.repeat)return;const k={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down',
   a:'left',d:'right',w:'up',s:'down',' ':'up'}[e.key];if(k){e.preventDefault();act(k);}});
 $('startBtn').onclick=start;
@@ -1346,7 +1371,7 @@ applyQuality();
 try{renderer.compile(scene,camera);}catch(e){}
 function frame(now){requestAnimationFrame(frame);
 window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.style.display='none';
-  const rawDt=Math.min(0.25,(now-last)/1000);last=now;
+  const rawDt=Math.max(0,Math.min(0.25,(now-last)/1000));last=now; /* 首帧now<last时dt为负会让平滑系数爆炸 */
   let dt=Math.min(0.05,rawDt);
   if(G.hitstop>0){G.hitstop-=rawDt;dt*=0.08;} /* 死亡顿帧 */
   G.time+=dt;
@@ -1362,15 +1387,15 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
     const cruise=Math.min(28,11.5+G.dist*0.008);
     G.speed+=(cruise-G.speed)*Math.min(1,dt*0.9); /* 起步加速爬升 */
     if(G.slowT>0){G.slowT-=dt;G.speed*=1-dt*0.55;}
-    G.prevDist=G.dist;G.dist+=G.speed*dt;G.phase+=dt*G.speed*0.95;
+    G.prevDist=G.dist;G.dist+=G.speed*dt;G.phase+=dt*Math.min(23,Math.max(9,G.speed*1.32)); /* 步频随速度,减打滑 */
     G.x+=(LANES[G.lane]-G.x)*(1-Math.exp(-14*dt)); /* 碰撞前先更新视觉位置 */
     if(G.bufUp>0)G.bufUp-=dt;if(G.bufDown>0)G.bufDown-=dt;
     if(G.slideGrace>0)G.slideGrace-=dt;
-    if(G.vy||G.y>0){const fallV=G.vy;
+    if(G.vy||G.y>0){G.jumpAir+=dt;G.jumpPeak=Math.max(G.jumpPeak,G.y);const fallV=G.vy;
       G.y+=G.vy*dt;
-      const grav=30*(G.vy<-2.5?1.35:Math.abs(G.vy)<2.5?0.55:1); /* 下落加速+顶点悬停 */
+      const grav=33*(G.vy<-2.5?1.45:Math.abs(G.vy)<2.5?0.70:1); /* 下落加速+顶点悬停 */
       G.vy-=grav*dt;
-      if(G.y<=0){G.y=0;const hard=fallV<-13;G.vy=0;G.landed=hard?1.35:1;G.landDip=hard?0.12:0.06;
+      if(G.y<=0){G.y=0;G.lastPeak=G.jumpPeak;G.lastAir=G.jumpAir;const hard=fallV<-13;G.vy=0;G.landed=hard?1.35:1;G.landDip=hard?0.12:0.06;
         sfx('land');puff(G.x,0.12,G.dist,hard?26:16,3,1.6);
         if(hard)G.shake=Math.max(G.shake,0.18);
         if(G.bufUp>0){G.bufUp=0;doJump();}
@@ -1445,8 +1470,8 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   G.landed=Math.max(0,G.landed-dt*5);
   const run=G.mode==='run',ph=G.phase;
   hero.position.set(G.x,G.y,dz);
-  hero.rotation.z=Math.max(-0.32,Math.min(0.32,(LANES[G.lane]-G.x)*-0.16));
-  if(G.mode==='over'&&skin!=='rogue')hero.rotation.x=Math.max(-1.35,hero.rotation.x-dt*5.5);
+  hero.rotation.z=Math.max(-0.22,Math.min(0.22,(LANES[G.lane]-G.x)*-0.11));
+  if(G.mode==='over'&&skin!=='rogue')hero.rotation.x=Math.max(-0.92,hero.rotation.x-dt*3.0);
   else hero.rotation.x+=(((G.slide>0&&skin==='rogue')?-0.62:(G.y>0.05?0.1:0))-hero.rotation.x)*Math.min(1,dt*10);
   contactShadow.position.set(G.x,0.035,dz);
   const cs=Math.max(0.45,1-G.y*0.16);contactShadow.scale.set(cs,cs,1);
@@ -1485,26 +1510,48 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   /* 资产奶蛙(无骨骼):全身摇摆跑/弹跳/滑铲后仰,待机面朝镜头晃肚 */
   if(assetWraps[skin]){
     const aw=assetWraps[skin];
-    aw.scale.set(1+(1-squash)*0.30,squash,1+(1-squash)*0.10);
+    aw.scale.set(1+(1-squash)*0.05,1+(squash-1)*0.10,1+(1-squash)*0.03); /* squash限幅±3%,不果冻压扁 */
     aw.rotation.y=Math.PI*(1-ease)+(laughing?Math.sin(laughPh*0.5)*0.12:
       run&&G.y===0&&G.slide<=0?Math.sin(ph)*0.10:0);
-    aw.rotation.x=G.slide>0?-0.52:(laughing?-0.10+Math.sin(laughPh)*0.05:
+    aw.rotation.x=G.slide>0?0.02:(laughing?-0.10+Math.sin(laughPh)*0.05:
       run?0.16+Math.sin(ph*2)*0.035:G.y>0.05?-0.08:0.03);
     aw.rotation.z=(LANES[G.lane]-G.x)*-0.05+(laughing?Math.sin(laughPh)*0.06:
       run&&G.y===0&&G.slide<=0?Math.sin(ph)*0.085:0);
-    aw.position.y=G.slide>0?0.22:(laughing?Math.abs(Math.sin(laughPh))*0.06:
-      run&&G.y===0&&G.slide<=0?Math.abs(Math.sin(ph))*0.15:0);
+    aw.position.y=G.slide>0?-0.04:(laughing?Math.abs(Math.sin(laughPh))*0.06:
+      run&&G.y===0&&G.slide<=0?Math.abs(Math.sin(ph))*0.09:0);
     const ud=aw.userData;
     if(ud.tails)ud.tails.forEach((t,k)=>{t.rotation.x=(laughing?0.2:0.85)+Math.sin(G.time*7+k*1.7)*0.2+(run?G.speed*0.014:0);
       t.rotation.z=Math.sin(G.time*5.3+k*2.1)*0.16;});
     if(ud.charm){ud.charm.rotation.z=Math.sin(G.time*5.2)*0.35;ud.charm.rotation.x=Math.sin(G.time*6.4)*0.2;}
   }
-  for(const sh of assetShaders){sh.uniforms.uPhase.value=ph;
-    sh.uniforms.uTime.value=G.time;
-    sh.uniforms.uRun.value=run&&G.y===0&&G.slide<=0?1:0;
-    sh.uniforms.uJump.value=G.y>0.05?Math.min(1,G.y*1.4):0;
-    sh.uniforms.uSlide.value=G.slide>0?1:0;
-    sh.uniforms.uLaugh.value=laughing?1:0;}
+  /* 关节姿态:目标角按状态算,指数平滑混合防跳变;动作靠关节转角不靠网格变形 */
+  {const T={hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04};
+   if(laughing&&G.mode==='ready'){const b=Math.sin(laughPh);
+     T.shL=T.shR=-0.52+b*0.07;T.elL=T.elR=-1.28+b*0.10;T.lean=0.14+b*0.045;T.head=b*0.10;
+     T.hipL=T.hipR=0.05;T.kneeL=T.kneeR=0.10;T.armOut=-0.22;}
+   else if(G.mode==='over'){T.shL=-1.5;T.shR=-1.15;T.elL=-0.4;T.elR=-0.7;
+     T.hipL=-0.35;T.hipR=0.25;T.kneeL=0.5;T.kneeR=0.3;T.lean=-0.1;T.armOut=0.65;}
+   else if(G.slide>0){T.hipL=T.hipR=-1.12;T.kneeL=T.kneeR=0.38;
+     T.shL=T.shR=0.72;T.elL=T.elR=0.18;T.lean=-0.16;T.head=0.18;T.armOut=0.34;T.legOut=0.45;}
+   else if(G.y>0.05){const up=G.vy>0;
+     T.hipR=up?-0.78:-0.45;T.kneeR=up?1.0:0.55;T.hipL=up?0.38:0.15;T.kneeL=0.35;
+     T.shL=T.shR=up?-2.0:-1.35;T.elL=T.elR=-0.45;T.lean=up?0.10:0.20;T.head=-0.06;T.armOut=0.55;T.legOut=0.14;}
+   else if(run){const amp=0.70+Math.min(0.20,G.speed*0.006);
+     const sL=Math.sin(ph),sR=Math.sin(ph+Math.PI);
+     T.hipL=-sL*amp;T.hipR=-sR*amp;
+     T.kneeL=0.12+Math.max(0,Math.sin(ph-1.9))*0.85;
+     T.kneeR=0.12+Math.max(0,Math.sin(ph+Math.PI-1.9))*0.85;
+     T.shL=sL*0.58;T.shR=sR*0.58;
+     T.elL=-0.78-Math.max(0,sL)*0.3;T.elR=-0.78-Math.max(0,sR)*0.3;
+     T.lean=0.17+Math.sin(ph*2)*0.02;T.head=-0.05;T.armOut=0.16;}
+   const kk=1-Math.exp(-(run&&G.y===0&&G.slide<=0?26:14)*dt);
+   for(const n in T)pose[n]+=(T[n]-pose[n])*kk;
+   for(const sh of assetShaders){
+     sh.uniforms.uHipL.value=pose.hipL;sh.uniforms.uHipR.value=pose.hipR;
+     sh.uniforms.uKneeL.value=pose.kneeL;sh.uniforms.uKneeR.value=pose.kneeR;
+     sh.uniforms.uShL.value=pose.shL;sh.uniforms.uShR.value=pose.shR;
+     sh.uniforms.uElL.value=pose.elL;sh.uniforms.uElR.value=pose.elR;
+     sh.uniforms.uLean.value=pose.lean;sh.uniforms.uHead.value=pose.head;sh.uniforms.uArmOut.value=pose.armOut;sh.uniforms.uLegOut.value=pose.legOut;}}
   if(run&&G.y===0&&G.slide<=0&&Math.random()<0.35)puff(G.x,0.08,dz-0.7,1,0.7,0.7);
   if(frogParts.belly){const jig=laughing?1+Math.sin(laughPh+0.6)*0.06:
       1+Math.sin(ph*2-0.7)*0.035;
@@ -1550,7 +1597,7 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   G.shake=Math.max(0,G.shake-dt*1.6);
   const shx=(Math.random()-0.5)*G.shake*0.5,shy=(Math.random()-0.5)*G.shake*0.5;
   G.landDip=Math.max(0,G.landDip-dt*0.5);
-  camera.position.set(G.x*0.42+shx,4.48+G.y*0.18-G.landDip+shy,dz-9.2);
+  camera.position.set(G.x*0.42+shx,4.48+G.y*0.18-G.landDip-(G.slide>0?0.55:0)+shy,dz-9.2);
   camera.lookAt(G.x*0.65,1.94+G.y*0.3,dz+13);
   const targetFov=58+(run?Math.min(7,Math.max(0,G.speed-13)*0.45):0);
   if(Math.abs(camera.fov-targetFov)>0.05){camera.fov+=(targetFov-camera.fov)*dt*3;camera.updateProjectionMatrix();}
@@ -1573,15 +1620,15 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   moon.color.set(0xbdd2f5).lerp(new THREE.Color(0xffb37a),w);
   moon.intensity=(1.15+w*0.55)*(1-r*0.45);
   hemi.intensity=(0.55-w*0.10)*(1-r*0.2);
-  warm.intensity=(42-w*14)*(1-r*0.15);
+  warm.intensity=(19-w*6)*(1-r*0.15);
   renderer.toneMappingExposure=1.06+w*0.06-r*0.04;
   scene.environmentIntensity=0.55+w*0.13-r*0.1;
   M.lantern.emissiveIntensity=1.35-w*0.5+r*0.25;
   M.lanternY.emissiveIntensity=1.25-w*0.45+r*0.25;
-  for(const fm of facadeMats)fm.front.emissiveIntensity=2.6-w*1.1+r*0.3;
+  for(const fm of facadeMats)fm.front.emissiveIntensity=1.85-w*0.75+r*0.25;
   for(const nm of neonMats)nm.emissiveIntensity=1.5-w*0.4+r*0.2;
   M.road.roughness=1.0-r*0.45;M.road.envMapIntensity=0.15+r*0.6;
-  poolMat.opacity=0.10*(1+r*0.8);streakMat.opacity=0.13*(1+r*0.8);
+  poolMat.opacity=0.05*(1+r*0.8);streakMat.opacity=0.07*(1+r*0.8);
   rain.material.opacity=r*0.55;
   for(const cm of _coneMats.values())cm.uniforms.uTime.value=G.time;
   if(reflector){reflector.visible=quality===2;
@@ -1617,7 +1664,7 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
 }
 requestAnimationFrame(frame);
 window.__game={state:()=>({mode:G.mode,dist:Math.floor(G.dist),coins:G.coins,lane:G.lane,
-    y:+G.y.toFixed(2),x:+G.x.toFixed(2),slide:G.slide>0,fps,obs:G.obs.length,deadBy:G.deadBy,best:G.best,skin,clip:curClip,heroLoaded,assetLoaded:!!assetWraps.frog,bearLoaded:!!assetWraps.bear,assetH:+assetH.toFixed(2),instPools:instPools.size,instTotal,heroH:+heroH.toFixed(2),quality,useBloom,poolObs:obsPools.barrier.length+obsPools.gate.length+obsPools.crate.length+obsPools.train.length,poolCoin:coinPool.length,coinArr:G.coinArr.length,shield:G.shield,magnet:+G.magnet.toFixed(1),powerArr:G.powerArr.length,invuln:+G.invuln.toFixed(2),speed:+G.speed.toFixed(1),mile:G.mile,rain:+G.rainAmt.toFixed(2),reflector:!!reflector&&reflector.visible,visibleSkin:skin==='rogue'&&rogue?'rogue':assetWraps[skin]?skin:assetWraps.frog?'frog':'self'}),
+    y:+G.y.toFixed(2),x:+G.x.toFixed(2),slide:G.slide>0,fps,obs:G.obs.length,deadBy:G.deadBy,best:G.best,skin,clip:curClip,heroLoaded,assetLoaded:!!assetWraps.frog,bearLoaded:!!assetWraps.bear,assetH:+assetH.toFixed(2),instPools:instPools.size,instTotal,heroH:+heroH.toFixed(2),quality,useBloom,poolObs:obsPools.barrier.length+obsPools.gate.length+obsPools.crate.length+obsPools.train.length,poolCoin:coinPool.length,coinArr:G.coinArr.length,shield:G.shield,magnet:+G.magnet.toFixed(1),powerArr:G.powerArr.length,invuln:+G.invuln.toFixed(2),speed:+G.speed.toFixed(1),phase:+G.phase.toFixed(2),jumpPeak:+G.lastPeak.toFixed(2),jumpAir:+G.lastAir.toFixed(2),faceT:+(frog.userData.faceT||0).toFixed(2),awRot:assetWraps[skin]?+assetWraps[skin].rotation.y.toFixed(2):null,pose:Object.fromEntries(Object.entries(pose).map(([k,v])=>[k,+v.toFixed(2)])),mile:G.mile,rain:+G.rainAmt.toFixed(2),reflector:!!reflector&&reflector.visible,visibleSkin:skin==='rogue'&&rogue?'rogue':assetWraps[skin]?skin:assetWraps.frog?'frog':'self'}),
   act,start,reset,setSkin,setQuality:q=>{quality=q;applyQuality();},clearObs:()=>{for(const o of G.obs)releaseObs(o);G.obs.length=0;},
   warp:d=>{G.dist=d;G.nextRow=d+30;G.nextCoin=d+18;G.nextPower=d+60;G.mile=Math.floor(d/500);},
   debugPower:(kind='shield')=>{const m=powerPools[kind].pop()||powerMesh(kind);scene.add(m);
