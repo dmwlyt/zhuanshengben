@@ -37,9 +37,11 @@ h1 b{color:#ffd23e}
 <button id="again">再冲一次</button><button id="copy">复制晒成绩</button></div>
 <div id="errBox" style="display:none;position:fixed;inset:auto 20px 140px 20px;z-index:20;background:rgba(24,10,44,.95);border:2px solid #ffd23e;border-radius:18px;color:#fff;padding:18px;text-align:center;font-weight:800">
 游戏加载出了点问题<br><button onclick="location.reload()" style="margin-top:12px;background:#c81e2e;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:900">重新加载</button></div>
-<script src="data-rogue_b64-1.js?v=20261231fix5"></script>
-<script src="data-frog_b64-1.js?v=20261231fix5"></script>
-<script src="data-bear_b64-1.js?v=20261231fix5"></script>
+<script src="data-rogue_b64-1.js?v=20261231fix7"></script>
+<script src="data-frog_b64-1.js?v=20261231fix7"></script>
+<script src="data-frog_b64-2.js?v=20261231fix7"></script>
+<script src="data-frog_b64-3.js?v=20261231fix7"></script>
+<script src="data-bear_b64-1.js?v=20261231fix7"></script>
 <script>
 window.__gameBooted=false;
 window.addEventListener('error',function(){if(!window.__gameBooted)document.getElementById('errBox').style.display='block';});
@@ -884,8 +886,24 @@ function loadAsset(b64,key,targetH){try{
         /* 资产原材质不受光(frog烘焙emissive/bear unlit),转PBR受光与场景光影统一 */
         const tex=src.map||src.emissiveMap||null;
         const mat=new THREE.MeshPhysicalMaterial({map:tex,emissive:0xffffff,
-          emissiveMap:tex,emissiveIntensity:0.18,roughness:0.62,metalness:0,
+          emissiveMap:tex,emissiveIntensity:key==='frog'?0.10:0.18,roughness:0.58,metalness:0,
           clearcoat:0.08,clearcoatRoughness:0.7,envMapIntensity:0.4});
+
+        if(key==='frog'){
+          const nrm=canvasTex(512,512,(g,w,h)=>{const img=g.createImageData(w,h);
+            const H=(x,y)=>{const s1=Math.sin(x*0.55)*Math.sin(y*0.5),s2=Math.sin(x*0.13+2.1)*Math.sin(y*0.17);
+              return s1*0.6+s2*0.9+((Math.sin(x*12.9898+y*78.233)*43758.5453)%1)*0.35;};
+            for(let y=0;y<h;y++)for(let x=0;x<w;x++){const dx=H(x+1,y)-H(x-1,y),dy=H(x,y+1)-H(x,y-1);
+              const i=(y*w+x)*4;img.data[i]=128-dx*46;img.data[i+1]=128-dy*46;img.data[i+2]=235;img.data[i+3]=255;}
+            g.putImageData(img,0,0);},7,7);nrm.colorSpace=THREE.NoColorSpace;
+          const rgh=canvasTex(512,512,(g,w,h)=>{g.fillStyle='#8c8c8c';g.fillRect(0,0,w,h);
+            for(let i=0;i<5200;i++){const v=105+Math.random()*70|0;g.fillStyle=`rgb(${v},${v},${v})`;
+              g.beginPath();g.arc(Math.random()*w,Math.random()*h,1+Math.random()*3.2,0,7);g.fill();}},6,6);
+          rgh.colorSpace=THREE.NoColorSpace;
+          mat.normalMap=nrm;mat.normalScale=new THREE.Vector2(0.32,0.32);
+          mat.roughnessMap=rgh;mat.roughness=1.0;
+          mat.sheen=0.55;mat.sheenRoughness=0.55;mat.sheenColor=new THREE.Color(0xffd9a0);
+          mat.clearcoat=0.14;mat.clearcoatRoughness=0.5;}
         /* 真骨骼平滑蒙皮:单mesh无骨骼,按骨骼线段距离算权重(宽过渡带+归一化),
            躯干/头刚性为主,肢体绕髋/膝/肩/肘关节转;权重处处连续,极端姿态不断裂。
            旧版bug:uH/uW用世界尺寸而position是几何局部坐标(frog差2倍),mask罩住躯干撕裂。 */
@@ -897,10 +915,10 @@ function loadAsset(b64,key,targetH){try{
         mat.onBeforeCompile=sh=>{
           sh.uniforms.uCenter={value:new THREE.Vector3(gct.x,gb.min.y,gct.z)};
           sh.uniforms.uK={value:kq};sh.uniforms.uHq={value:targetH};
-          sh.uniforms.uBoneX={value:new THREE.Vector4(...boneX)};
+          sh.uniforms.uBoneX={value:new THREE.Vector4(...boneX)};sh.uniforms.uDetail={value:key==='frog'?1:0};
           for(const n of['uHipL','uHipR','uKneeL','uKneeR','uAnkL','uAnkR','uShL','uShR','uElL','uElR','uLean','uHead','uArmOut','uLegOut','uTwist','uBelly'])
             sh.uniforms[n]={value:0};
-          sh.vertexShader=('uniform vec3 uCenter;uniform float uK;uniform float uHq;uniform vec4 uBoneX;'
+          sh.vertexShader=('varying vec3 vChar;uniform vec3 uCenter;uniform float uK;uniform float uHq;uniform vec4 uBoneX;'
             +'uniform float uHipL;uniform float uHipR;uniform float uKneeL;uniform float uKneeR;'
             +'uniform float uShL;uniform float uShR;uniform float uElL;uniform float uElR;'
             +'uniform float uAnkL;uniform float uAnkR;uniform float uBelly;'
@@ -915,7 +933,7 @@ function loadAsset(b64,key,targetH){try{
             +'return length(p-(a+ab*t));}\n'
             +'float gw(float d,float sig){return exp(-d*d/(2.0*sig*sig));}\n')
             +sh.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
-            {vec3 q=(position-uCenter)*uK; float H=uHq;
+            {vec3 q=(position-uCenter)*uK; float H=uHq; vChar=q;
              vec3 pelvis=vec3(0.0,H*0.42,0.0),neck=vec3(0.0,H*0.80,0.0);
              float wTorso=gw(segD(q,pelvis,neck),H*0.17)*0.55;
              float wHead=gw(segD(q,neck,vec3(0.0,H*0.99,0.0)),H*0.11)*0.8
@@ -955,6 +973,30 @@ function loadAsset(b64,key,targetH){try{
                wSum+=wThigh+wShin+wFoot+wArm+wFore;}
              vec3 q2=acc/max(wSum,1e-4);
              transformed=uCenter+q2/uK;}`);
+
+          sh.fragmentShader=('varying vec3 vChar;uniform float uDetail;\n'
+            +'float hash21(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}\n')
+            +sh.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+            if(uDetail>0.5){vec3 p=vChar;float front=smoothstep(0.02,0.24,p.z);
+             float pore=hash21(floor(p.xy*95.0)+floor(p.z*95.0)*7.0);
+             float blotch=hash21(floor(p.xy*13.0)+floor(p.z*13.0)*3.0);
+             diffuseColor.rgb*=0.965+0.055*pore;
+             diffuseColor.rgb*=0.96+0.07*blotch;
+             float bd=length(vec2(p.x/0.45,(p.y-0.92)/0.55));
+             float ring=smoothstep(0.84,1.0,bd)*(1.0-smoothstep(1.0,1.16,bd))*front;
+             diffuseColor.rgb*=1.0-0.17*ring;
+             diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.04,1.0,0.93),(1.0-smoothstep(0.78,1.0,bd))*front*0.55);
+             float bl=exp(-pow(length(vec2((abs(p.x)-0.30)/0.13,(p.y-1.76)/0.09)),2.0))*smoothstep(-0.05,0.14,p.z);
+             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.80,0.26,0.18),bl*0.5);
+             float my=1.76+1.05*p.x*p.x;
+             float mouth=(1.0-smoothstep(0.005,0.018,abs(p.y-my)))*step(abs(p.x),0.25)*front;
+             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.13,0.04,0.02),mouth*0.8);
+             float green=smoothstep(0.015,0.10,diffuseColor.g-diffuseColor.r)*smoothstep(1.55,1.75,p.y);
+             diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(0.45,1.45,0.70),green*0.75);
+             float foot=1.0-smoothstep(0.08,0.30,p.y);
+             float hand=smoothstep(0.46,0.60,abs(p.x))*(1.0-smoothstep(0.88,1.06,p.y))*smoothstep(0.42,0.60,p.y);
+             diffuseColor.rgb=mix(diffuseColor.rgb,vec3(0.18,0.10,0.05),max(foot,hand)*0.5);
+            }`);
           assetShaders.push(sh);};
         o.material=mat;}}});
     const bb=new THREE.Box3().setFromObject(model);
@@ -985,10 +1027,20 @@ function loadAsset(b64,key,targetH){try{
     /* ===== 跑酷行头(仅奶蛙):头带/连帽背心/背包/跑鞋/护腕/腰包,背面信息量拉满 ===== */
     const outfit={shoes:[],wrists:[]};
     if(key==='frog'){
-      const teal=new THREE.MeshPhysicalMaterial({color:0x0e7d86,roughness:0.72,clearcoat:0.12,envMapIntensity:0.5});
-      const tealD=new THREE.MeshPhysicalMaterial({color:0x0a5a66,roughness:0.78,envMapIntensity:0.45});
+
+      const fabricTex=(base,line,stitch)=>canvasTex(256,256,(g,w,h)=>{g.fillStyle=base;g.fillRect(0,0,w,h);
+        g.strokeStyle=line;g.lineWidth=1;for(let i=0;i<w;i+=4){g.beginPath();g.moveTo(i,0);g.lineTo(i,h);g.stroke();
+        g.beginPath();g.moveTo(0,i);g.lineTo(w,i);g.stroke();}
+        for(let i=0;i<900;i++){g.fillStyle=`rgba(0,0,0,${Math.random()*0.08})`;g.fillRect(Math.random()*w,Math.random()*h,2,2);}
+        g.strokeStyle=stitch;g.lineWidth=3;g.setLineDash([10,7]);g.strokeRect(14,14,w-28,h-28);},3,3);
+      const meshTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#d8232f';g.fillRect(0,0,w,h);
+        g.fillStyle='rgba(90,5,15,.55)';for(let y=6;y<h;y+=12)for(let x=6;x<w;x+=12){g.beginPath();g.arc(x+(y%24?6:0),y,2.6,0,7);g.fill();}
+        g.strokeStyle='rgba(255,220,220,.35)';g.lineWidth=2;g.setLineDash([9,6]);g.strokeRect(12,12,w-24,h-24);},2,2);
+      const teal=new THREE.MeshPhysicalMaterial({map:fabricTex('#0e7d86','rgba(4,50,58,.35)','rgba(255,243,214,.8)'),roughness:0.78,clearcoat:0.08,envMapIntensity:0.45});
+      const tealD=new THREE.MeshPhysicalMaterial({map:fabricTex('#0a5a66','rgba(3,38,44,.4)','rgba(255,243,214,.65)'),roughness:0.82,envMapIntensity:0.4});
       const cream=new THREE.MeshStandardMaterial({color:0xfff3d6,roughness:0.8});
-      const shoeRed=new THREE.MeshPhysicalMaterial({color:0xd8232f,roughness:0.38,clearcoat:0.65,clearcoatRoughness:0.35,envMapIntensity:0.8});
+      const shoeRed=new THREE.MeshPhysicalMaterial({map:meshTex,roughness:0.5,clearcoat:0.35,clearcoatRoughness:0.5,envMapIntensity:0.6});
+      const packRed=new THREE.MeshPhysicalMaterial({map:fabricTex('#c81e2e','rgba(80,6,16,.4)','rgba(255,210,62,.85)'),roughness:0.7,clearcoat:0.1,envMapIntensity:0.45});
       const soleM=new THREE.MeshStandardMaterial({color:0xf6f2e8,roughness:0.55});
       const addG=(geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);
         m.position.set(x*gs,y*gs,z*gs);m.scale.set(sx,sy,sz);m.castShadow=true;gear.add(m);return m;};
@@ -1016,7 +1068,7 @@ function loadAsset(b64,key,targetH){try{
       const hem=addG(new THREE.TorusGeometry(0.56,0.05,14,44),tealD,0,0.68,-0.04,1,0.62,0.88);
       hem.rotation.x=Math.PI/2;
       /* 背包:主体+翻盖+福字贴+侧兜+肩带+拉链 */
-      const bp=addG(new THREE.SphereGeometry(0.34,36,28),M.red,0,1.12,-0.62,0.94,1.12,0.55);
+      const bp=addG(new THREE.SphereGeometry(0.34,36,28),packRed,0,1.12,-0.62,0.94,1.12,0.55);
       const flap=addG(new THREE.SphereGeometry(0.30,32,22),M.redDark,0,1.36,-0.64,0.98,0.62,0.55);
       const bpPatch=addG(new THREE.CircleGeometry(0.20,32),M.pack,0,1.10,-0.815);
       bpPatch.rotation.y=Math.PI;
@@ -1038,8 +1090,8 @@ function loadAsset(b64,key,targetH){try{
         upper.scale.set(0.92,0.62,1.75);upper.position.set(0,0.055,0.05);upper.castShadow=true;shoe.add(upper);
         const toeCap=new THREE.Mesh(new THREE.SphereGeometry(0.145,28,20),cream);
         toeCap.scale.set(0.94,0.55,0.9);toeCap.position.set(0,0.045,0.24);shoe.add(toeCap);
-        const sole=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.05,0.52),soleM);
-        sole.position.set(0,-0.015,0.06);sole.castShadow=true;shoe.add(sole);
+        const sole=new THREE.Mesh(new THREE.BoxGeometry(0.21,0.045,0.44),soleM);
+        sole.position.set(0,-0.015,0.03);sole.castShadow=true;shoe.add(sole);
         const stripe=new THREE.Mesh(new THREE.BoxGeometry(0.285,0.045,0.10),cream);
         stripe.position.set(0,0.07,-0.02);stripe.rotation.x=0.2;shoe.add(stripe);
         const heel=new THREE.Mesh(new THREE.BoxGeometry(0.24,0.13,0.08),M.redDark);
@@ -1055,6 +1107,49 @@ function loadAsset(b64,key,targetH){try{
         wrist.scale.setScalar(gs);gear.add(wrist);outfit.wrists.push({g:wrist,sd});}
     }
 
+
+      if(key==='frog'){ /* 面部造型补强:亮眼(绿虹膜+高光)+咧嘴线管 */
+      const addG=(geo,mat,x,y,z,sx=1,sy=1,sz=1)=>{const m=new THREE.Mesh(geo,mat);
+        m.position.set(x*gs,y*gs,z*gs);m.scale.set(sx,sy,sz);m.castShadow=true;gear.add(m);return m;};
+      const irisTex=canvasTex(256,256,(g,w,h)=>{const gr=g.createRadialGradient(128,128,8,128,128,126);
+          gr.addColorStop(0,'#0a2e14');gr.addColorStop(0.34,'#14532a');gr.addColorStop(0.62,'#2e9e4f');
+          gr.addColorStop(0.88,'#7ed492');gr.addColorStop(1,'#d8f5dc');g.fillStyle=gr;g.fillRect(0,0,w,h);
+          g.strokeStyle='rgba(6,40,18,.5)';for(let i=0;i<90;i++){const a=Math.random()*6.28;
+            g.beginPath();g.moveTo(128+Math.cos(a)*30,128+Math.sin(a)*30);
+            g.lineTo(128+Math.cos(a)*118,128+Math.sin(a)*118);g.stroke();}});
+        const eyeM=new THREE.MeshPhysicalMaterial({map:irisTex,roughness:0.12,clearcoat:1,envMapIntensity:1.3});
+      const pupilM=new THREE.MeshPhysicalMaterial({color:0x0a1408,roughness:0.1,clearcoat:1});
+      for(const sd of[-1,1]){
+        const eye=addG(new THREE.SphereGeometry(0.048,24,18),eyeM,sd*0.135,1.87,0.25,1,1.1,0.62);
+        const pupil=addG(new THREE.SphereGeometry(0.024,18,14),pupilM,sd*0.135,1.875,0.283,1,1.15,0.5);
+        const hi=addG(new THREE.SphereGeometry(0.013,10,8),new THREE.MeshBasicMaterial({color:0xffffff}),sd*0.122,1.898,0.298);
+        const lid=addG(new THREE.TorusGeometry(0.052,0.011,10,24,Math.PI),new THREE.MeshStandardMaterial({color:0xd9a94e,roughness:0.65}),sd*0.135,1.878,0.282);
+        lid.rotation.z=0.12*sd;}
+      const mouthPts=[];for(let i=0;i<=20;i++){const mx=-0.23+0.46*i/20;
+        mouthPts.push(new THREE.Vector3(mx*gs,(1.755+1.05*mx*mx)*gs,(0.285-0.55*mx*mx)*gs));}
+      const mouthTube=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(mouthPts),32,0.011*gs,8),
+        new THREE.MeshStandardMaterial({color:0x4a1c10,roughness:0.6}));
+      gear.add(mouthTube);
+      /* 手指:挂护腕组随手FK,三指褐色 */
+      const fingerM=new THREE.MeshStandardMaterial({color:0x6b4a2a,roughness:0.7});
+      for(const wr of outfit.wrists){for(let fI=0;fI<3;fI++){
+        const fin=new THREE.Mesh(new THREE.CapsuleGeometry(0.020,0.07,4,10),fingerM);
+        fin.position.set((fI-1)*0.045,-0.13,0.02);fin.rotation.z=(fI-1)*0.28;fin.castShadow=true;wr.g.add(fin);}}
+      /* 鞋头分趾沟槽 */
+      for(const sh2 of outfit.shoes){for(const gx of[-0.05,0.05]){
+        const groove=new THREE.Mesh(new THREE.BoxGeometry(0.016,0.02,0.16),M.redDark);
+        groove.position.set(gx,0.085,0.30);groove.rotation.x=0.35;sh2.g.add(groove);}}
+      /* 缝线细节:背心下摆虚线缝+背包拉链齿+鞋底防滑纹 */
+      const stitchM=new THREE.MeshBasicMaterial({color:0xfff3d6});
+      for(let i=0;i<26;i++){const a=i/26*Math.PI*2;
+        const st=new THREE.Mesh(new THREE.BoxGeometry(0.035,0.012,0.012),stitchM);
+        st.position.set(Math.cos(a)*0.55*gs,0.735*gs,(-0.04+Math.sin(a)*0.49)*gs);st.rotation.y=-a;gear.add(st);}
+      for(let i=0;i<11;i++){const tooth=new THREE.Mesh(new THREE.BoxGeometry(0.02,0.03,0.015),goldPlain);
+        tooth.position.set((-0.20+i*0.04)*gs,1.30*gs,-0.815*gs);gear.add(tooth);}
+      for(const sh2 of outfit.shoes){for(let i=0;i<5;i++){
+        const tread=new THREE.Mesh(new THREE.BoxGeometry(0.20,0.018,0.035),M.redDark);
+        tread.position.set(0,-0.045,-0.14+i*0.11);sh2.g.add(tread);}}
+}
     wrap.add(gear);wrap.userData={tails,charm,scarf,outfit,gs};
     hero.add(wrap);
     assetWraps[key]=wrap;setSkin(skin);
@@ -1733,8 +1828,8 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   G.shake=Math.max(0,G.shake-dt*1.6);
   const shx=(Math.random()-0.5)*G.shake*0.5,shy=(Math.random()-0.5)*G.shake*0.5;
   G.landDip=Math.max(0,G.landDip-dt*0.5);
-  camera.position.set(G.x*0.42+G.slideBlend*1.15+shx,4.48+G.y*0.18-G.landDip-G.slideBlend*0.55+shy,dz-9.2+G.slideBlend*0.65);
-  camera.lookAt(G.x*0.65+G.slideBlend*0.35,1.94+G.y*0.3-G.slideBlend*0.46,dz+13); /* 滑铲镜头侧移露脚 */
+  camera.position.set(G.x*0.42+G.slideBlend*1.15+shx,4.12+G.y*0.18-G.landDip-G.slideBlend*0.55+shy,dz-8.25+G.slideBlend*0.65);
+  camera.lookAt(G.x*0.65+G.slideBlend*0.35,1.82+G.y*0.3-G.slideBlend*0.46,dz+12); /* 滑铲镜头侧移露脚 */
   const targetFov=58+(run?Math.min(7,Math.max(0,G.speed-13)*0.45):0);
   if(Math.abs(camera.fov-targetFov)>0.05){camera.fov+=(targetFov-camera.fov)*dt*3;camera.updateProjectionMatrix();}
   sky.position.set(camera.position.x,0,dz+10);
