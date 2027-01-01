@@ -73,14 +73,14 @@ button:active{transform:scale(.94)}#startBtn:active{transform:translateX(-50%) s
 <div class="overBtns"><button id="again">再冲一次</button><button id="copy">复制晒成绩</button><button id="shareImg">保存成绩图</button></div></div>
 <div id="errBox" style="display:none;position:fixed;inset:auto 20px 140px 20px;z-index:20;background:rgba(24,10,44,.95);border:2px solid #ffd23e;border-radius:18px;color:#fff;padding:18px;text-align:center;font-weight:800">
 游戏加载出了点问题<br><button onclick="location.reload()" style="margin-top:12px;background:#c81e2e;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:900">重新加载</button></div>
-<script src="data-rogue_b64-1.js?v=20270101fix23"></script>
-<script src="data-frog_b64-1.js?v=20270101fix23"></script>
-<script src="data-frog_b64-2.js?v=20270101fix23"></script>
-<script src="data-frog_b64-3.js?v=20270101fix23"></script>
-<script src="data-bear_b64-1.js?v=20270101fix23"></script>
-<script src="data-dog_b64-1.js?v=20270101fix23"></script>
-<script src="data-dog_b64-2.js?v=20270101fix23"></script>
-<script src="data-little_b64-1.js?v=20270101fix23"></script>
+<script src="data-rogue_b64-1.js?v=20270101fix25"></script>
+<script src="data-frog_b64-1.js?v=20270101fix25"></script>
+<script src="data-frog_b64-2.js?v=20270101fix25"></script>
+<script src="data-frog_b64-3.js?v=20270101fix25"></script>
+<script src="data-bear_b64-1.js?v=20270101fix25"></script>
+<script src="data-dog_b64-1.js?v=20270101fix25"></script>
+<script src="data-dog_b64-2.js?v=20270101fix25"></script>
+<script src="data-little_b64-1.js?v=20270101fix25"></script>
 <script>
 window.__gameBooted=false;
 window.addEventListener('error',function(){if(!window.__gameBooted)document.getElementById('errBox').style.display='block';});
@@ -213,6 +213,8 @@ window.__sfx=function(name,arg){var now=Date.now();
  else if(name==='land'){beep(130,0.11,'sine',0.09,70);noise(0.09,700,220,0.045,'lowpass');}
  else if(name==='step'){noise(0.05,520,240,0.022,'lowpass');}
  else if(name==='whoosh'){noise(0.17,700,2600,0.06);}
+ else if(name==='laugh'){[0,1,2,3,4,5,6,7].forEach(function(i){setTimeout(function(){beep(660+((i%3)*180),0.13,'triangle',0.09,990);},i*150);});noise(0.8,1200,3600,0.04);} /* 捧腹大笑合成 */
+ else if(name==='roar'){beep(110,0.7,'sawtooth',0.14,55);noise(0.6,600,140,0.12,'lowpass');} /* 年兽吼 */
  else if(name==='mile'){[784,988,1175,1568].forEach(function(f,i){setTimeout(function(){beep(f,0.22,'triangle',0.09);},i*90);});}};
 </script>
 <script type="module">
@@ -335,8 +337,8 @@ const walkTex=canvasTex(256,256,(g,w,h)=>{g.fillStyle='#4a3040';g.fillRect(0,0,w
     g.roundRect(c*128+5,r*64+5,118,54,10);g.fill();}
   g.fillStyle='rgba(255,180,90,.16)';for(let i=0;i<300;i++)g.fillRect(srnd()*w,srnd()*h,2,2);},1,4);
 /* 店面立面:墙面+上层窗+底层店面。fix19 四版式按街区轮换:
-   v0红金夜市经典3x3窗+横招牌+橱窗门 / v1青绿茶街高窗格栅+圆招牌+双开门
-   v2蓝紫灯市小方窗霓虹框+全玻璃店面 / v3橙粉年货街拱窗+花边招牌+摊档柜台 */
+   v0庙会小吃街经典3x3窗+横招牌+橱窗门 / v1灯会高窗格栅+圆招牌+双开门
+   v2烟花桥小方窗霓虹框+全玻璃店面 / v3庙会广场拱窗+花边招牌+摊档柜台 */
 function drawFacade(g,wall,sign,awning,variant){
   const w=512,h=768,v=variant||0;
   const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,wall);gr.addColorStop(1,'#241426');
@@ -648,10 +650,10 @@ const bannerMats=[-1,1].map(s=>{const tex=canvasTex(128,384,(gg,w,h)=>{
 /* fix18 街区主题轮换:每400米一街区,段回收时按段所在街区给实例染色,前方提前变色 */
 const DISTRICT_LEN=400;
 const DISTRICTS=[
- {name:'红金夜市',facade:0xffffff,side:0xffffff,awning:0xffffff,roof:0xffffff,fog:0x2c3a63,carpet:0xffffff},
- {name:'青绿茶街',facade:0x6fe0b0,side:0x5fc8a0,awning:0x4fd8a8,roof:0x8fe8c0,fog:0x1e3a44,carpet:0x8fd8c0},
- {name:'蓝紫灯市',facade:0x8a8aff,side:0x7a7ae8,awning:0x8a8aff,roof:0xa8a8ff,fog:0x2a2a5e,carpet:0xa8a8f0},
- {name:'橙粉年货街',facade:0xffa878,side:0xf08858,awning:0xff9868,roof:0xffc098,fog:0x46304a,carpet:0xffb890}];
+ {name:'庙会小吃街',facade:0xffffff,side:0xffffff,awning:0xffffff,roof:0xffffff,fog:0x2c3a63,carpet:0xffffff},
+ {name:'灯会',facade:0x6fe0b0,side:0x5fc8a0,awning:0x4fd8a8,roof:0x8fe8c0,fog:0x1e3a44,carpet:0x8fd8c0},
+ {name:'烟花桥',facade:0x8a8aff,side:0x7a7ae8,awning:0x8a8aff,roof:0xa8a8ff,fog:0x2a2a5e,carpet:0xa8a8f0},
+ {name:'庙会广场',facade:0xffa878,side:0xf08858,awning:0xff9868,roof:0xffc098,fog:0x46304a,carpet:0xffb890}];
 const districtOf=z=>DISTRICTS[Math.abs(Math.floor(z/DISTRICT_LEN))%4];
 /* 实例池 */
 const instPools=new Map(),segInst=Array.from({length:NSEG},()=>[]);
@@ -1742,6 +1744,25 @@ const OM={
   headlamp:new THREE.MeshStandardMaterial({color:0xfff3c4,emissive:0xffdf8a,emissiveIntensity:2.0}),
   coinRing:new THREE.MeshStandardMaterial({color:0xffd23e,emissive:0xc8860e,emissiveIntensity:0.35,roughness:0.3,metalness:0.9,envMapIntensity:1.1}),
   coin:new THREE.MeshStandardMaterial({map:coinTex,roughness:0.26,metalness:0.85,envMapIntensity:1.3,emissive:0x9a5e00,emissiveIntensity:0.52})};
+/* fix25 共享装饰几何/材质,防池化几何膨胀 */
+const DG={slat:new THREE.BoxGeometry(1.9,0.09,0.34),tang:new THREE.SphereGeometry(0.11,12,10),
+ couplet:new THREE.PlaneGeometry(0.34,1.5),goods:new THREE.SphereGeometry(0.17,12,10),
+ canopy:new THREE.ConeGeometry(1.75,0.85,4),curtain:new THREE.PlaneGeometry(0.7,1.15),
+ dhead:new THREE.SphereGeometry(0.62,18,14),horn:new THREE.ConeGeometry(0.13,0.62,10),
+ eye:new THREE.SphereGeometry(0.15,12,10),packet:new THREE.BoxGeometry(0.42,0.58,0.09),
+ dump:new THREE.SphereGeometry(0.3,14,10),egg:new THREE.SphereGeometry(0.27,14,12),
+ gpost:new THREE.CylinderGeometry(0.13,0.16,3.6,12),gbeam:new THREE.BoxGeometry(2.7,0.34,0.3),
+ groof:new THREE.ConeGeometry(1.9,0.6,4),gglow:new THREE.PlaneGeometry(1.95,3.1)};
+const DM={tang:new THREE.MeshStandardMaterial({color:0xd81f2e,roughness:0.25,emissive:0x7a0a12,emissiveIntensity:0.5}),
+ couplet:new THREE.MeshStandardMaterial({color:0xc81623,roughness:0.6,emissive:0x6a0a10,emissiveIntensity:0.45,side:THREE.DoubleSide}),
+ goods:[0xff8a3c,0xffd23e,0xff5a8a,0x7ae2a0].map(c=>new THREE.MeshStandardMaterial({color:c,roughness:0.4,emissive:0x442200,emissiveIntensity:0.3})),
+ canopy:new THREE.MeshStandardMaterial({color:0xc81623,roughness:0.5,emissive:0x6a0a10,emissiveIntensity:0.5}),
+ curtainY:new THREE.MeshStandardMaterial({color:0xffd23e,roughness:0.65,side:THREE.DoubleSide,emissive:0x441106,emissiveIntensity:0.35}),
+ curtainR:new THREE.MeshStandardMaterial({color:0xc81623,roughness:0.65,side:THREE.DoubleSide,emissive:0x441106,emissiveIntensity:0.35}),
+ dhead:new THREE.MeshStandardMaterial({color:0x1fa85a,roughness:0.45,emissive:0x0a4a26,emissiveIntensity:0.55}),
+ packet:new THREE.MeshStandardMaterial({color:0xc81623,roughness:0.5,emissive:0x6a0a10,emissiveIntensity:0.6}),
+ dump:new THREE.MeshStandardMaterial({color:0xfff6e8,roughness:0.55,emissive:0x665533,emissiveIntensity:0.25}),
+ egg:new THREE.MeshStandardMaterial({color:0xffd23e,roughness:0.35,emissive:0x9a5e00,emissiveIntensity:0.5})};
 function barrier(){const g=new THREE.Group();
   const bar=new THREE.Mesh(OG.bar,OM.stripe);
   bar.position.y=0.88;bar.castShadow=true;g.add(bar);
@@ -1751,6 +1772,10 @@ function barrier(){const g=new THREE.Group();
     const foot=new THREE.Mesh(OG.barFoot,M.dark);
     foot.position.set(s*0.9,0.06,0);g.add(foot);
     const l=lantern(M.lanternY,0.55,1.25);l.position.set(s*0.9,1.28,0);g.add(l);}
+  for(let k=0;k<3;k++){const slat=new THREE.Mesh(DG.slat,M.wood);
+    slat.position.set(0,0.34+k*0.24,0.05);g.add(slat);} /* fix25 板凳横档 */
+  for(const sd of[-1,1])for(let k=0;k<3;k++){const th=new THREE.Mesh(DG.tang,DM.tang);
+    th.position.set(sd*0.9,1.02+k*0.2,0.18);g.add(th);} /* 糖葫芦串 */
   const hs=hintSign('▲ 跳','#ffd23e');hs.position.set(0,1.78,-0.12);g.add(hs);
   const strip=new THREE.Mesh(OG.strip,OM.strip);
   strip.rotation.x=-Math.PI/2;strip.position.set(0,0.03,-1.15);g.add(strip);
@@ -1765,6 +1790,9 @@ function gate(){const g=new THREE.Group();
     post.position.set(s*1.02,1.32,0);post.castShadow=true;g.add(post);
     const base=new THREE.Mesh(OG.gateBase,M.dark);
     base.position.set(s*1.02,0.12,0);g.add(base);}
+  for(const sd of[-1,1]){const cp=new THREE.Mesh(DG.couplet,DM.couplet);
+    cp.position.set(sd*1.02,1.55,-0.14);cp.rotation.y=Math.PI;g.add(cp);
+    const fu=hintSign('福','#ffd23e');fu.scale.setScalar(0.42);fu.position.set(sd*1.02,1.95,-0.16);g.add(fu);} /* fix25 春联横杆 */
   const hs=hintSign('▼ 铲','#7ae2ff');hs.position.set(0,3.15,-0.12);g.add(hs);
   const strip=new THREE.Mesh(OG.strip,OM.stripGate);
   strip.rotation.x=-Math.PI/2;strip.position.set(0,0.03,-1.15);g.add(strip);
@@ -1777,6 +1805,9 @@ function crate(){const g=new THREE.Group();
   const l=lantern(M.lantern,0.6,1.4);l.position.set(-0.75,2.15,0.5);g.add(l);
   const wl=new THREE.Mesh(OG.headlamp,new THREE.MeshStandardMaterial({color:0xff6a3c,emissive:0xff4400,emissiveIntensity:2.2}));
   wl.position.set(0.55,2.85,0.1);g.add(wl); /* 木箱顶部红橙警示灯 */
+  for(let k=0;k<4;k++){const gd=new THREE.Mesh(DG.goods,DM.goods[k]);
+    gd.position.set(-0.45+k*0.3,1.78,0.55);g.add(gd);} /* fix25 年货木箱货物 */
+  const cfu=hintSign('福','#ffd23e');cfu.scale.setScalar(0.8);cfu.position.set(0,0.95,-0.86);g.add(cfu);
   const hs=hintSign('✕ 躲','#ff7a5e');hs.position.set(0,3.05,-0.6);g.add(hs);
   const strip=new THREE.Mesh(OG.strip,OM.stripDanger);
   strip.rotation.x=-Math.PI/2;strip.position.set(0,0.03,-1.7);g.add(strip);
@@ -1804,6 +1835,18 @@ function train(){const g=new THREE.Group();
   const beam=lightCone(1.7,7,0.09);beam.rotation.x=-Math.PI/2.25;beam.position.set(0,0.95,-10.2);g.add(beam);
   const wl2=new THREE.Mesh(OG.headlamp,new THREE.MeshStandardMaterial({color:0xff6a3c,emissive:0xff4400,emissiveIntensity:2.4}));
   wl2.position.set(0,3.35,-6.55);g.add(wl2); /* 列车顶部警示灯 */
+  /* fix25 花轿/舞龙换皮(碰撞/车顶机制不变):轿顶帷幔+龙头+侧灯笼,去地铁味 */
+  const canopy=new THREE.Mesh(DG.canopy,DM.canopy);
+  canopy.rotation.y=Math.PI/4;canopy.scale.set(1,1,3.4);canopy.position.set(0,3.72,0);g.add(canopy);
+  for(const sd of[-1,1])for(let k=0;k<4;k++){const cur=new THREE.Mesh(DG.curtain,k%2?DM.curtainY:DM.curtainR);
+    cur.position.set(sd*1.1,2.45,-4.8+k*3.2);cur.rotation.y=sd*Math.PI/2;g.add(cur);
+    const dl=lantern(k%2?M.lanternY:M.lantern,0.8,1.8);dl.position.set(sd*1.25,3.05,-4.8+k*3.2);g.add(dl);}
+  const dhead=new THREE.Mesh(DG.dhead,DM.dhead);
+  dhead.scale.set(1.15,0.9,1.25);dhead.position.set(0,2.15,-7.15);g.add(dhead);
+  for(const sd of[-1,1]){const horn=new THREE.Mesh(DG.horn,M.gold);
+    horn.position.set(sd*0.42,2.85,-7.0);horn.rotation.z=-sd*0.5;g.add(horn);
+    const eye=new THREE.Mesh(DG.eye,OM.headlamp);
+    eye.position.set(sd*0.34,2.38,-7.72);g.add(eye);}
   const hs=hintSign('✕ 躲','#ff7a5e');hs.position.set(0,3.85,-6.7);g.add(hs);
   const strip=new THREE.Mesh(OG.strip,OM.stripDanger);strip.rotation.x=-Math.PI/2;strip.position.set(0,0.03,-7.6);g.add(strip); /* fix16 列车车头前预警带 */
   return g;}
@@ -1832,6 +1875,34 @@ function ramp(){const g=new THREE.Group(); /* fix17 斜坡跳台:金色斜面+�
   const strip=new THREE.Mesh(OG.strip,OM.strip);
   strip.rotation.x=-Math.PI/2;strip.position.set(0,0.03,-2.6);g.add(strip);
   return g;}
+const GATE_TYPES=[{k:'double',t:'福币翻倍',c:'#ffd23e'},{k:'shield',t:'护盾',c:'#7ae2ff'},{k:'laugh',t:'大笑能量',c:'#ff9ad5'},{k:'dash',t:'冲刺',c:'#7ae2a0'}];
+function choiceGate(){const g=new THREE.Group(); /* fix25b 双牌坊增益门 */
+  for(const sd of[-1,1]){const sub=new THREE.Group();sub.position.x=sd*2.2;
+    for(const px of[-1.05,1.05]){const post=new THREE.Mesh(DG.gpost,M.red);
+      post.position.set(px,1.8,0);post.castShadow=true;sub.add(post);}
+    const beam=new THREE.Mesh(DG.gbeam,M.red);beam.position.y=3.55;sub.add(beam);
+    const roof=new THREE.Mesh(DG.groof,M.roofRed);
+    roof.rotation.y=Math.PI/4;roof.scale.set(1.25,1,0.42);roof.position.y=4.0;sub.add(roof);
+    const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.95,3.1),
+      new THREE.MeshBasicMaterial({color:0xffd23e,transparent:true,opacity:0.20,side:THREE.DoubleSide,depthWrite:false}));
+    glow.position.y=1.65;glow.rotation.y=Math.PI;sub.add(glow);sub.userData.glow=glow;
+    const sign=hintSign('福','#ffd23e');sign.scale.setScalar(1.5);sign.position.set(0,2.75,-0.2);sub.add(sign);sub.userData.sign=sign;
+    g.add(sub);g.userData[sd<0?'left':'right']=sub;}
+  return g;}
+const gatePool=[choiceGate(),choiceGate()];gatePool.forEach(m=>{m.visible=false;scene.add(m);});
+function spawnChoiceGate(z){const m=gatePool.find(x=>!x.visible)||choiceGate();if(!m.parent)scene.add(m);
+  const i1=Math.floor(rnd(0,4));let i2=Math.floor(rnd(0,4));if(i2===i1)i2=(i2+1)%4;
+  const types=[GATE_TYPES[i1],GATE_TYPES[i2]];
+  ['left','right'].forEach((side,k)=>{const sub=m.userData[side];
+    sub.userData.glow.material=new THREE.MeshBasicMaterial({color:new THREE.Color(types[k].c),transparent:true,opacity:0.22,side:THREE.DoubleSide,depthWrite:false});
+    const old=sub.userData.sign;const ns=hintSign(types[k].t,types[k].c);ns.scale.setScalar(1.05);ns.position.copy(old.position);
+    sub.remove(old);sub.add(ns);sub.userData.sign=ns;});
+  m.position.set(0,0,z);m.visible=true;G.gateArr.push({z,types,mesh:m,done:false});}
+function applyGate(t){if(t.k==='double'){G.coinDoubleT=20;toast('福币翻倍20秒！');}
+  else if(t.k==='shield'){G.shield=1;toast('护盾上身！');}
+  else if(t.k==='laugh'){addLaugh(60);toast('大笑能量+60');}
+  else{G.dash=1;G.invuln=Math.max(G.invuln,2);toast('冲刺！');}
+  sfx('dash');fireworks(G.x,8,G.dist+14,0xffd23e);}
 const MAKERS={barrier,gate,crate,train,ramp};
 const coinGeo=new THREE.CylinderGeometry(0.27,0.27,0.08,20);
 function coin(){const g=new THREE.Group();
@@ -1839,14 +1910,24 @@ function coin(){const g=new THREE.Group();
   m.rotation.set(Math.PI/2,0,Math.PI);g.add(m);
   const gl=glowSprite(0.8,0.18);g.add(gl);
   const ring=new THREE.Mesh(OG.coinRing,OM.coinRing);
-  g.add(ring);g.userData.ring=ring;return g;}
+  g.add(ring);g.userData.ring=ring;
+  const packet=new THREE.Mesh(DG.packet,DM.packet);
+  packet.visible=false;g.add(packet);
+  const dump=new THREE.Mesh(DG.dump,DM.dump);
+  dump.scale.set(1.25,0.72,0.8);dump.visible=false;g.add(dump);
+  const egg=new THREE.Mesh(DG.egg,DM.egg);
+  egg.scale.set(0.85,1.15,0.85);egg.visible=false;g.add(egg);
+  g.userData.variants=[m,packet,dump,egg];return g;} /* fix25 福币/红包/饺子/奶蛋轮换 */
 /* 对象池:预建障碍/金币常驻场景(visible切换),条目对象同样复用 */
 const obsPools={barrier:[],gate:[],crate:[],train:[],ramp:[]},coinPool=[],obsEntryPool=[],coinEntryPool=[];
 function obtainObs(type){let m=obsPools[type].pop();
   if(!m){m=MAKERS[type]();obsGroup.add(m);}m.visible=true;return m;}
 function releaseObs(o){o.mesh.visible=false;o.sign=undefined;o.signOn=false;o.roof=false;obsPools[o.type].push(o.mesh);obsEntryPool.push(o);}
+let coinVar=0;
 function obtainCoin(){let m=coinPool.pop();
-  if(!m){m=coin();coinGroup.add(m);}m.visible=true;m.rotation.set(0,0,0);return m;}
+  if(!m){m=coin();coinGroup.add(m);}m.visible=true;m.rotation.set(0,0,0);
+  const v=coinVar++%4;m.userData.variant=v;if(m.userData.variants)m.userData.variants.forEach((x,i)=>x.visible=i===v);
+  return m;}
 function releaseCoin(c){c.mesh.visible=false;coinPool.push(c.mesh);coinEntryPool.push(c);}
 let prewarmFrames=3;
 function prewarmPools(){const n={barrier:7,gate:7,crate:7,train:3,ramp:2};
@@ -1911,9 +1992,10 @@ function puff(x,y,z,n=14,spread=2.2,up=2.4){if(typeof quality!=='undefined'&&qua
 /* 游戏状态 */
 const store={get(){try{const v=+localStorage.getItem('parkour3d-best');return isFinite(v)&&v>0?Math.floor(v):0;}catch(e){return 0;}},
   set(v){try{localStorage.setItem('parkour3d-best',v);}catch(e){}}};
+const CONFIG={beastMax:18,beastStumble:7,beastRecover:0.45,reviveCost:30,laughMax:100,laughTime:4,laughSpeed:1.25,energyNear:18,energyCoin8:14,energyPass:10}; /* fix25 庙会机制数值 */
 const G={mode:'ready',dist:0,coins:0,best:store.get(),
   speed:0,lane:1,x:0,y:0,vy:0,slide:0,phase:0,obs:[],coinArr:[],nextRow:34,nextCoin:20,
-  shield:0,magnet:0,shake:0,mile:0,near:0,time:0,deadBy:'',landed:0,jumpPeak:0,jumpAir:0,lastPeak:0,lastAir:0,powerArr:[],nextPower:130,powerFlip:0,invuln:0,prevDist:0,bufUp:0,bufDown:0,slideAge:9,slideGrace:0,slowT:0,landDip:0,prevFree:1,rainAmt:0,hitstop:0,overT:0,slideBlend:0,laneVel:0,prevX:0,springY:0,springV:0,rollSpring:0,rollVel:0,coyote:0,stretch:0,coinCombo:0,comboT:0,coinPitch:0,crashT:0,puSpawned:0,slowmoT:0,seenObs:{},dash:0,dashZone:-1,paused:false,lastRamp:-999,rampCount:0,ground:0,roof:0,roofCount:0,rampSpawn:0};
+  shield:0,magnet:0,shake:0,mile:0,near:0,time:0,deadBy:'',landed:0,jumpPeak:0,jumpAir:0,lastPeak:0,lastAir:0,powerArr:[],nextPower:130,powerFlip:0,invuln:0,prevDist:0,bufUp:0,bufDown:0,slideAge:9,slideGrace:0,slowT:0,landDip:0,prevFree:1,rainAmt:0,hitstop:0,overT:0,slideBlend:0,laneVel:0,prevX:0,springY:0,springV:0,rollSpring:0,rollVel:0,coyote:0,stretch:0,coinCombo:0,comboT:0,coinPitch:0,crashT:0,puSpawned:0,slowmoT:0,seenObs:{},dash:0,dashZone:-1,paused:false,lastRamp:-999,rampCount:0,ground:0,roof:0,roofCount:0,rampSpawn:0,score:0,mult:1,multT:0,multPeak:1,beast:18,laugh:0,laughT:0,reviveUsed:false,stumbles:0,snacks:[0,0,0,0],snackSets:0,coinDoubleT:0,gateArr:[],nextGate:650,beastPeek:0}; /* fix24/25 */
 let seed=11;const rnd=(a,b)=>{seed=(seed*16807)%2147483647;return a+(seed/2147483647)*(b-a);};
 const $=id=>document.getElementById(id);
 function sfx(name,arg){window.__sfx&&window.__sfx(name,arg);}
@@ -1924,6 +2006,43 @@ const floaters=[];for(let i=0;i<12;i++){const el=document.createElement('div');
   el.textContent='+10';el.style.cssText='position:fixed;z-index:6;pointer-events:none;font-weight:900;font-size:20px;color:#ffd23e;text-shadow:0 2px 8px rgba(0,0,0,.8);opacity:0;transform:translate(-50%,-50%)';
   document.body.appendChild(el);floaters.push({el,t:9,x:0,y:0,z:0});}
 let floaterIdx=0;
+/* fix25 年兽距离条+爆笑按钮+金色滤镜(DOM,游戏内创建) */
+const beastBar=document.createElement('div');
+beastBar.style.cssText='position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:50%;transform:translateX(-50%);z-index:7;width:min(46vw,220px);pointer-events:none;font:900 12px sans-serif;color:#fff;text-shadow:0 1px 4px #000;display:none';
+beastBar.innerHTML='年兽<div style="height:9px;border-radius:6px;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.5);overflow:hidden"><div id="beastFill" style="height:100%;width:100%;background:linear-gradient(90deg,#ff3c2e,#ffb02e);border-radius:6px"></div></div>';
+document.body.appendChild(beastBar);
+const laughBtn=document.createElement('button');
+laughBtn.textContent='😂 爆笑 0%';
+laughBtn.style.cssText='position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:7;border:2px solid rgba(255,210,62,.8);border-radius:999px;padding:10px 14px;font:900 15px sans-serif;color:#5a3200;background:rgba(255,210,62,.55);display:none';
+document.body.appendChild(laughBtn);
+const goldFx=document.createElement('div');
+goldFx.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:5;background:radial-gradient(ellipse at center,rgba(255,210,62,.10),rgba(255,160,20,.38));opacity:0;transition:opacity .25s';
+document.body.appendChild(goldFx);
+function addLaugh(n){if(G.laughT>0)return;const was=G.laugh;G.laugh=Math.min(CONFIG.laughMax,G.laugh+n);
+ if(G.laugh>=CONFIG.laughMax&&was<CONFIG.laughMax){activateLaugh();}} /* 满格自动冲刺 */
+function activateLaugh(){if(G.mode!=='run'||G.laugh<CONFIG.laughMax||G.laughT>0)return false;
+ G.laugh=0;G.laughT=CONFIG.laughTime;G.invuln=Math.max(G.invuln,CONFIG.laughTime);G.beast=Math.min(CONFIG.beastMax,G.beast+6);
+ goldFx.style.opacity='1';sfx('laugh');toast('捧腹大笑冲刺！');puff(G.x,G.y+1.2,G.dist,36,4,4);return true;}
+laughBtn.style.display='none'; /* fix25b 爆笑满自动触发,不加新按钮 */
+const beastFace=document.createElement('div');
+beastFace.innerHTML='<svg viewBox="0 0 200 120" width="100%"><ellipse cx="100" cy="78" rx="82" ry="48" fill="#7a1420"/><path d="M28 52 L8 8 L52 34 Z" fill="#ffb02e"/><path d="M172 52 L192 8 L148 34 Z" fill="#ffb02e"/><circle cx="68" cy="66" r="13" fill="#ffd23e"/><circle cx="132" cy="66" r="13" fill="#ffd23e"/><circle cx="68" cy="66" r="6" fill="#20060a"/><circle cx="132" cy="66" r="6" fill="#20060a"/><ellipse cx="100" cy="96" rx="42" ry="20" fill="#4a0a12"/><path d="M66 84 L76 104 L86 84 Z M114 84 L124 104 L134 84 Z" fill="#fff6e8"/></svg>';
+beastFace.style.cssText='position:fixed;left:50%;bottom:-30px;transform:translate(-50%,72%);width:min(52vw,240px);z-index:6;pointer-events:none;transition:transform .35s;filter:drop-shadow(0 -4px 18px rgba(255,60,40,.55))';
+document.body.appendChild(beastFace);
+let lastTap=0;addEventListener('touchend',e=>{const now=Date.now();
+ if(now-lastTap<320&&e.target===document.getElementById('cv'))activateLaugh();lastTap=now;},{passive:true});
+function syncBeastUI(){const on=G.mode==='run';beastBar.style.display=on?'block':'none';laughBtn.style.display='none'; /* 自动触发无按钮,能量看飘字/HUD */
+ if(on){const f=document.getElementById('beastFill');if(f)f.style.width=Math.max(0,G.beast/CONFIG.beastMax*100)+'%';
+  laughBtn.textContent=G.laughT>0?'😂 冲刺中！':'😂 爆笑 '+Math.floor(G.laugh)+'%';
+  laughBtn.style.background=G.laugh>=CONFIG.laughMax?'linear-gradient(135deg,#ffd23e,#ff9a2e)':'rgba(255,210,62,.55)';
+  laughBtn.style.boxShadow=G.laugh>=CONFIG.laughMax?'0 0 22px rgba(255,190,40,.95)':'none';}
+ if(G.laughT<=0)goldFx.style.opacity='0';
+ const close=G.mode==='run'&&(G.beast<8||G.beastPeek>0);
+ const intro=G.mode==='run'&&G.dist<12;
+ beastFace.style.transform='translate(-50%,'+(close||intro?'30%':'72%')+') scale('+(close?1+Math.sin(performance.now()/180)*0.05:1)+')';
+ if(G.mode==='run'&&G.beast<6)G.shake=Math.max(G.shake,0.06);} /* 距离近呼吸震屏 */
+/* fix24 倍率连击:吃币/闪避/飞跃/车顶涨倍率(最高x5),4秒无得分事件逐级衰减;分数=距离*倍率+事件分,福币经济不变 */
+function bumpMult(n){const old=G.mult;G.mult=Math.min(5,G.mult+n);G.multT=4;G.multPeak=Math.max(G.multPeak,G.mult);
+  if(G.mult>old&&G.mult>=2){spawnFloater(G.x,G.y+2.8,G.dist,'倍率 x'+G.mult.toFixed(1).replace(/\.0$/,''));sfx('mile');}}
 function spawnFloater(x,y,z,txt){const f=floaters[floaterIdx++%floaters.length];f.el.textContent=txt||'+10';
   f.t=0;f.x=x+(Math.random()-0.5)*0.5;f.y=y;f.z=z;}
 /* 换道速度线对象池(10条DOM复用) */
@@ -2003,14 +2122,14 @@ function reset(){for(const o of G.obs)releaseObs(o);
   for(const e of G.powerArr){e.mesh.visible=false;powerPools[e.kind].push(e.mesh);powerEntryPool.push(e);}
   Object.assign(G,{mode:'ready',dist:0,coins:0,speed:0,lane:1,x:0,y:0,vy:0,slide:0,phase:0,
     shake:0,landed:0,bufUp:0,bufDown:0,slideAge:9,slideGrace:0,slowT:0,landDip:0,prevFree:1,hitstop:0,overT:0,slideBlend:0,laneVel:0,prevX:0,
-    paused:false,obs:[],coinArr:[],powerArr:[],nextRow:34,nextCoin:16,nextPower:130,powerFlip:0,invuln:0,shield:0,magnet:0,mile:0,near:0,deadBy:'',coyote:0,stretch:0,coinCombo:0,comboT:0,coinPitch:0,crashT:0,dash:0,dashZone:-1,lastRamp:-999,rampCount:0,ground:0,roof:0,roofCount:0,rampSpawn:0});
+    paused:false,obs:[],coinArr:[],powerArr:[],nextRow:34,nextCoin:16,nextPower:130,powerFlip:0,invuln:0,shield:0,magnet:0,mile:0,near:0,deadBy:'',coyote:0,stretch:0,coinCombo:0,comboT:0,coinPitch:0,crashT:0,dash:0,dashZone:-1,lastRamp:-999,rampCount:0,ground:0,roof:0,roofCount:0,rampSpawn:0,score:0,mult:1,multT:0,multPeak:1,beast:CONFIG.beastMax,laugh:0,laughT:0,reviveUsed:false,stumbles:0,snacks:[0,0,0,0],snackSets:0,coinDoubleT:0,gateArr:[],nextGate:650,beastPeek:0});
   seed=1+Math.floor(Math.random()*2147483646);
   G.district=0;landmarks.forEach((g,k)=>{g.userData.z=200+k*200;g.position.set(k%2?11.8:-11.8,0,g.userData.z);});
   segs.forEach((sg,i)=>{sg.position.z=i*SEG;refreshSeg(i);});hero.rotation.set(0,0,0);
   if(mixer)mixer.stopAllAction();curClip='';clipLock=0;strafeT=0;
   if(frog.userData)frog.userData.faceT=0;
   Object.assign(pose,{hipL:0,hipR:0,kneeL:0.08,kneeR:0.08,shL:0.06,shR:0.06,elL:-0.35,elR:-0.35,lean:0.03,head:0,armOut:0.1,legOut:0.04,twist:0});
-  shieldBubble.visible=false;magnetRing.visible=false;
+  shieldBubble.visible=false;magnetRing.visible=false;gatePool.forEach(m=>m.visible=false);G.gateArr.length=0;
   $('over').classList.remove('on');$('hud').classList.add('hide');{const pb=$('pauseBtn'),po=$('pauseOver');if(pb)pb.classList.add('hide');if(po)po.classList.remove('on');} /* fix16 暂停UI随状态收起 */
   $('titlePanel').classList.remove('hide');$('hint').classList.remove('hide');
   $('startBtn').classList.remove('hide');
@@ -2023,21 +2142,37 @@ function start(){sfx('bgm');if(G.mode==='over')reset();G.mode='run';G.speed=8;
     gd._t=setTimeout(()=>gd.classList.remove('on'),2600);}} /* 开局手势动画演示2.6s,不挡输入 */$('hud').classList.remove('hide');hud();
   $('titlePanel').classList.add('hide');$('hint').classList.add('hide');$('startBtn').classList.add('hide');
   $('skinBtn').classList.add('hide');$('musicBtn').classList.add('hide');$('wardrobe').classList.remove('on');const mb=$('mileBar');if(mb)mb.classList.add('hide');const pb=$('pauseBtn');if(pb)pb.classList.remove('hide');}
-function die(by){if(G.shield>0){G.shield=0;G.invuln=0.9;G.shake=0.35;G.slowT=1;toast('护盾挡下啦！');sfx('shieldBreak');
+function die(by){ /* fix25 绊倒/复活/年兽 */
+  if((by==='barrier'||by==='gate')&&G.laughT<=0){ /* 低栏横梁绊倒不死:减速+年兽拉近+1.5s无敌 */
+    if(G.invuln>0)return;
+    G.stumbles++;G.beast-=CONFIG.beastStumble;G.invuln=1.5;G.slowT=1;G.shake=0.45;G.laugh=Math.max(0,G.laugh-15);
+    {const rf=$('redFlash');if(rf)rf.style.opacity='0.5';}
+    G.beastPeek=1.6;toast('绊倒啦！年兽拉近了');sfx('roar');navigator.vibrate&&navigator.vibrate(120);
+    for(const o of G.obs)if(Math.abs(o.z-G.dist)<8)o.passed=true;
+    if(G.beast<=0)die('beast');return;}
+  if(by!=='beast'&&G.laugh>=CONFIG.laughMax&&G.laughT<=0){ /* 爆笑满格抵命优先 */
+    G.laugh=0;G.beast=CONFIG.beastMax;G.invuln=2;G.shake=0.3;
+    toast('爆笑抵命！年兽被笑退');sfx('laugh');fireworks(G.x,9,G.dist+16,0xffd23e);
+    for(const o of G.obs)if(Math.abs(o.z-G.dist)<14)o.passed=true;return;}
+  if(by!=='beast'&&!G.reviveUsed&&G.coins>=CONFIG.reviveCost&&G.laughT<=0){ /* 福币复活备选每局1次 */
+    G.reviveUsed=true;G.coins-=CONFIG.reviveCost;G.beast=CONFIG.beastMax;G.invuln=2;G.shake=0.3;
+    toast('福币复活！年兽被击退');sfx('record');fireworks(G.x,9,G.dist+16,0xffd23e);
+    for(const o of G.obs)if(Math.abs(o.z-G.dist)<14)o.passed=true;return;}
+  if(G.shield>0&&by!=='beast'){G.shield=0;G.invuln=0.9;G.shake=0.35;G.slowT=1;toast('护盾挡下啦！');sfx('shieldBreak');
     for(const o of G.obs)if(Math.abs(o.z-G.dist)<7)o.passed=true;return;}
   G.mode='over';G.paused=false;{const pb=$('pauseBtn');if(pb)pb.classList.add('hide');}G.overT=0;G.crashT=0.4;G.deadBy=by;{const rf=$('redFlash');if(rf)rf.style.opacity='0.55';} /* 撞击:震屏+红屏+0.3倍慢动作0.4s后结算 */playClip('Death_A',true,0.12);G.shake=0.6;sfx('crash');navigator.vibrate&&navigator.vibrate(180);
   puff(G.x,1.1,G.dist,42,4.5,4.5);
   G._prevBest=G.best;G.best=Math.max(G.best,Math.floor(G.dist));store.set(G.best);
   coinBank+=G.coins;skinStore.set('parkour3d-coins',coinBank); /* 本局福币入衣橱余额 */
   const win=G.dist>=2027;
-  $('overTitle').innerHTML=win?'冲进<b>2027</b>啦！':'撞上啦';
+  $('overTitle').innerHTML=win?'冲进<b>2027</b>啦！':by==='beast'?'被年兽追上啦！':'撞上啦';
   const prevBest=G._prevBest||0,isRecord=Math.floor(G.dist)>prevBest&&prevBest>0;
   $('overText').innerHTML=
     `<span class="stat"><b>${Math.floor(G.dist)}</b><small>距离(米)</small></span>`+
     `<span class="stat"><b>${G.coins}</b><small>福币</small></span>`+
     `<span class="stat"><b>${G.near}</b><small>极限闪避</small></span>`+
     `<span class="stat"><b>${G.best}</b><small>最高纪录</small></span>`+
-    `<span class="overNote">${win?'称号「天选跨年跑者」':(isRecord||Math.floor(G.dist)>=G.best)?'🏅 新纪录！':'距最高纪录还差 '+(G.best-Math.floor(G.dist))+' 米'} · 每日任务:跑500米 ${Math.min(Math.floor(G.dist),500)}/500</span>`;
+    `<span class="overNote">${win?'称号「天选跨年跑者」':(isRecord||Math.floor(G.dist)>=G.best)?'🏅 新纪录！':'距最高纪录还差 '+(G.best-Math.floor(G.dist))+' 米'} · 分数 ${Math.floor(G.score)}(最高倍率x${G.multPeak.toFixed(1).replace(/\.0$/,'')}) · 小吃 福币${G.snacks[0]}/红包${G.snacks[1]}/饺子${G.snacks[2]}/奶蛋${G.snacks[3]} 集齐${G.snackSets}套 · 每日任务:跑500米 ${Math.min(Math.floor(G.dist),500)}/500</span>`;
   {const vals=[Math.floor(G.dist),G.coins,G.near,G.best];
    const els=[...document.querySelectorAll('#overText .stat b')];
    const t0=performance.now(); /* 数字滚动0.85s缓出 */
@@ -2065,10 +2200,10 @@ function act(a){if(G.paused)return; /* fix16 暂停时输入不穿透 */ if(G.mo
     else G.bufDown=0.12;
   }}
 let _hudKey='';
-function hud(force){const key=Math.floor(G.dist)+'|'+G.coins+'|'+G.shield+'|'+Math.ceil(G.magnet)+'|'+G.best;
+function hud(force){const key=Math.floor(G.dist)+'|'+G.coins+'|'+G.shield+'|'+Math.ceil(G.magnet)+'|'+G.best+'|'+Math.floor(G.score)+'|'+G.mult.toFixed(1);
   if(!force&&key===_hudKey)return;_hudKey=key;
   $('hud').innerHTML=`<span class="hudDist"><b>${Math.floor(G.dist)}</b><i>米</i></span><span class="hudCoin">福 ${G.coins}</span>`+
-  (G.shield?'<span class="hudPow">护盾</span>':'')+(G.magnet>0?'<span class="hudPow">磁铁'+Math.ceil(G.magnet)+'s</span>':'')+`<small>最高 ${G.best} 米</small>`;} /* fix16 HUD:距离大字+福币胶囊,市面跑酷式一眼读数 */
+  (G.shield?'<span class="hudPow">护盾</span>':'')+(G.magnet>0?'<span class="hudPow">磁铁'+Math.ceil(G.magnet)+'s</span>':'')+`<span class="hudPow" style="background:${G.mult>=3?'linear-gradient(135deg,#ff5a3c,#ffb02e)':'rgba(255,210,62,.25)'};color:${G.mult>=3?'#fff':'#ffd23e'}">分 ${Math.floor(G.score)} · x${G.mult.toFixed(1).replace(/\.0$/,'')}</span><small>最高 ${G.best} 米</small>`;} /* fix24 HUD分数倍率胶囊 */ /* fix16 HUD:距离大字+福币胶囊,市面跑酷式一眼读数 */
 let ts=null;
 addEventListener('touchstart',e=>{if(ts)return;const t=e.changedTouches[0];
   ts={id:t.identifier,x:t.clientX,y:t.clientY,sx:t.clientX,sy:t.clientY,t:Date.now(),moved:false,count:0};},{passive:true});
@@ -2173,11 +2308,17 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   if(G.mode==='run'){
     const inDash=inDashZone(G.dist);G.dash=inDash?1:0;
     if(inDash&&G.dashZone!==Math.floor(G.dist/500)){G.dashZone=Math.floor(G.dist/500);toast('冲刺带！福币雨冲冲冲');sfx('dash');}
-    const cruise=Math.min(28,11.5+G.dist*0.008)*(inDash?1.22:1); /* 冲刺带临时加速,出区回巡航曲线 */
+    const cruise=Math.min(28,11.5+G.dist*0.008)*(inDash?1.22:1)*(G.laughT>0?CONFIG.laughSpeed:1); /* fix25 爆笑提速 */ /* 冲刺带临时加速,出区回巡航曲线 */
     G.speed+=(cruise-G.speed)*Math.min(1,dt*0.9); /* 起步加速爬升 */
     if(G.slowT>0){G.slowT-=dt;G.speed*=1-dt*0.55;}
     if(G.slide>0)G.speed*=1-dt*0.35; /* 滑铲摩擦减速感,出铲由巡航加速衔接 */
-    G.prevDist=G.dist;G.dist+=G.speed*dt;G.phase+=dt*Math.min(25,Math.max(10.5,G.speed*1.45)); /* 步频:步幅=pi/1.45=2.17,脚速=摆幅*角频*腿长≈速度 */
+    G.prevDist=G.dist;G.dist+=G.speed*dt;G.score+=G.speed*dt*G.mult; /* fix24 距离分按倍率 */
+    if(G.beastPeek>0)G.beastPeek-=dt;if(G.coinDoubleT>0)G.coinDoubleT-=dt;
+    if(G.laughT>0){G.laughT-=dt;if(Math.random()<0.5)puff(G.x,G.y+1.4,G.dist,2,2.5,2.5);}
+    else if(G.mode==='run'&&G.beast>0)G.beast=Math.min(CONFIG.beastMax,G.beast+CONFIG.beastRecover*dt);
+    if(G.beast<=0&&G.mode==='run'){die('beast');}
+    syncBeastUI();
+    if(G.multT>0){G.multT-=dt;if(G.multT<=0&&G.mult>1){G.mult=Math.max(1,G.mult-0.5);G.multT=G.mult>1?1.2:0;}}G.phase+=dt*Math.min(25,Math.max(10.5,G.speed*1.45)); /* 步频:步幅=pi/1.45=2.17,脚速=摆幅*角频*腿长≈速度 */
     {const sn=Math.floor(G.phase/Math.PI);if(sn!==G.stepN){G.stepN=sn;if(G.y<=G.ground+0.01&&G.slide<=0)sfx('step');}} /* fix14 脚步声随步频 */
     {const _px=G.x;G.x+=(LANES[G.lane]-G.x)*(1-Math.exp(-13*dt));G.laneVel=dt>0?(G.x-_px)/dt:0;} /* 碰撞前先更新视觉位置 */
     if(G.bufUp>0)G.bufUp-=dt;if(G.bufDown>0)G.bufDown-=dt;
@@ -2193,7 +2334,7 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
       G.ground=supportHeight();G.roof=G.ground>0?1:0;
       if(G.y<=G.ground&&G.vy<=0){const wasRoof=G.ground>0;G.y=G.ground;G.lastPeak=G.jumpPeak;G.lastAir=G.jumpAir;const hard=fallV<-13;G.vy=0;G.landed=hard?1.35:1;G.landDip=hard?0.12:0.06;
         sfx('land');puff(G.x,G.y+0.12,G.dist,hard?20:12,3,1.6);
-        if(wasRoof&&!G._onRoof){G.roofCount++;spawnFloater(G.x,G.y+2.4,G.dist,'车顶段！');sfx('dash');}
+        if(wasRoof&&!G._onRoof){G.roofCount++;G.score+=80*G.mult;bumpMult(1);spawnFloater(G.x,G.y+2.4,G.dist,'龙背段！');sfx('dash');}
         G._onRoof=wasRoof;
         if(hard)G.shake=Math.max(G.shake,0.18);
         if(G.bufUp>0){G.bufUp=0;doJump();}
@@ -2211,6 +2352,10 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
       const gap=Math.min(32,Math.max(17,proj*0.88)+rnd(0,5))+extra;G.lastGap=gap;G.nextRow+=gap;}
     while(G.nextCoin<G.dist+80){spawnCoins(G.nextCoin);G.nextCoin+=rnd(24,40);}
     while(G.nextPower<G.dist+85){spawnPower(G.nextPower);G.nextPower+=rnd(170,240);}
+    while(G.nextGate<G.dist+95){spawnChoiceGate(G.nextGate);G.nextGate+=rnd(650,850);} /* 增益门二选一 */
+    for(let gi=G.gateArr.length-1;gi>=0;gi--){const gt=G.gateArr[gi];
+      if(!gt.done&&G.prevDist<gt.z&&G.dist>=gt.z){gt.done=true;applyGate(gt.types[G.lane===0?0:1]);}
+      if(gt.z<G.dist-16){gt.mesh.visible=false;G.gateArr.splice(gi,1);}}
     if(G.invuln>0)G.invuln-=dt;
     const mile=Math.floor(G.dist/500);
     if(mile>G.mile){G.mile=mile;toast(mile*500+' 米 · 加速！');if(mile===1)spawnCoinsAt(G.lane,G.dist+14,true,8); /* 500米奖励福币线 */
@@ -2223,11 +2368,12 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
           if(Math.abs(G.x-LANES[o.lane])<1.05&&G.y<0.5){
             G.y=Math.max(G.y,1.05);G.vy=13.2;G.slide=0;G.jumpPeak=0;G.jumpAir=0;G.stretch=1;G.rampCount++;
             sfx('ramp');puff(G.x,0.6,G.dist,16,3.2,2.2);
-            spawnFloater(G.x,2.6,G.dist,'飞跃！');}}
+            G.score+=30*G.mult;bumpMult(0.5);spawnFloater(G.x,2.6,G.dist,'飞跃！');}}
         continue;}
       if(!o.passed&&G.dist>o.z+half+0.6){o.passed=true;
+        if(Math.abs(G.x-LANES[o.lane])<1.02&&((o.type==='barrier'&&G.y>0.92)||(o.type==='gate'&&(G.slide>0||G.slideGrace>0))))addLaugh(CONFIG.energyPass); /* fix25 成功跳滑积攒 */
         if(G.invuln<=0&&Math.abs(G.x-LANES[o.lane])>1.02&&Math.abs(G.x-LANES[o.lane])<1.75&&G.y<1.6){
-          G.near++;G.coins+=2;spawnFloater(G.x,G.y+2.3,G.dist,'极限闪避 +2');G.slowmoT=0.18;sfx('near');navigator.vibrate&&navigator.vibrate(30);}}
+          G.near++;G.coins+=2;G.score+=50*G.mult;bumpMult(0.5);addLaugh(CONFIG.energyNear);spawnFloater(G.x,G.y+2.3,G.dist,'极限闪避 +2');G.slowmoT=0.18;sfx('near');navigator.vibrate&&navigator.vibrate(30);}}
       /* 视觉位置判定+扫掠防穿隧:判定盒略小于视觉 */
       const inZ=o.type==='train'?Math.abs(dz)<half+0.1
         :(dz<0.65&&dz>-0.5)||(o.z-G.prevDist>0.65&&dz<-0.5);
@@ -2238,12 +2384,14 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
         if(o.type==='train'&&G.y>=3.0)continue; /* fix21 车顶高度不撞车,落车顶跑 */
         die(o.type);break;}}
     for(let ci=G.coinArr.length-1;ci>=0;ci--){const c=G.coinArr[ci];const dz=c.z-G.dist;
-      const magnet=G.magnet>0&&Math.abs(dz)<9;
+      const magnet=(G.magnet>0||G.laughT>0)&&Math.abs(dz)<9; /* fix25 爆笑吸币 */
       if(magnet){c.mesh.position.x+=(G.x-c.mesh.position.x)*dt*7;
         c.mesh.position.y+=((G.y+0.95)-c.mesh.position.y)*dt*7;}
       if(Math.abs(dz)<0.9&&Math.abs(c.mesh.position.x-G.x)<0.95&&Math.abs(c.mesh.position.y-(G.y+0.95))<0.95){
         G.coinArr[ci]=G.coinArr[G.coinArr.length-1];G.coinArr.pop();releaseCoin(c);
-        G.coins++;G.coinCombo++;G.comboT=1.2;G.coinPitch=Math.min(G.coinCombo-1,12);
+        G.coins+=(G.coinDoubleT>0?2:1);G.score+=10*G.mult;
+        {const sv=c.mesh.userData.variant||0;G.snacks[sv]++;
+         if(G.snacks.every(n=>n>G.snackSets)){G.snackSets++;G.score+=500;toast('小吃集齐一套！+500分');sfx('record');}}if(G.coinCombo>0&&G.coinCombo%8===7){bumpMult(0.5);addLaugh(CONFIG.energyCoin8);}else G.multT=Math.max(G.multT,2.5);G.coinCombo++;G.comboT=1.2;G.coinPitch=Math.min(G.coinCombo-1,12);
         sfx('coin',G.coinPitch);puff(G.x,G.y+1.1,G.dist+0.4,10,3.0,3.0);spawnFloater(G.x,G.y+2.1,G.dist+0.4);}}
     for(let pi=G.powerArr.length-1;pi>=0;pi--){const e=G.powerArr[pi];const dz2=e.z-G.dist;
       e.mesh.rotation.y=G.time*2.4;e.mesh.position.y=1.05+Math.sin(G.time*3+e.z)*0.12;
@@ -2601,7 +2749,7 @@ window.__game={state:()=>({mode:G.mode,dist:Math.floor(G.dist),coins:G.coins,lan
     signFar:G.obs.filter(o=>o.sign&&o.sign.visible&&(o.z-G.dist)>3.5).length,
     quad:skin==='dog',riggedSkins:Object.keys(assetAnim),assetClip:assetAnim[skin]?assetAnim[skin].cur:'',
     shadowScale:+contactShadow.scale.x.toFixed(2),shadowOpacity:+contactShadow.material.opacity.toFixed(2),
-    streakOpacity:+streaks.material.opacity.toFixed(2),streakVisible:streaks.visible,camFov:+camera.fov.toFixed(1)}),
+    streakOpacity:+streaks.material.opacity.toFixed(2),score:Math.floor(G.score),mult:+G.mult.toFixed(1),multPeak:+G.multPeak.toFixed(1),beast:+G.beast.toFixed(1),laugh:Math.floor(G.laugh),laughT:+G.laughT.toFixed(2),reviveUsed:G.reviveUsed,stumbles:G.stumbles,snacks:[...G.snacks],snackSets:G.snackSets,coinDoubleT:+G.coinDoubleT.toFixed(1),gates:G.gateArr.length,districtName2:DISTRICTS[G.district||0].name,streakVisible:streaks.visible,camFov:+camera.fov.toFixed(1)}),
   act,start,reset,setPaused,setSkin,loadSkin:(k,b64,h)=>{if(!SKINS[k])SKINS[k]={name:k,price:0,desc:'绑骨皮肤'};loadAsset(b64,k,h||2.08);},setQuality:q=>{quality=q;applyQuality();},clearObs:()=>{for(const o of G.obs)releaseObs(o);G.obs.length=0;},clearCoins:()=>{for(const c of G.coinArr)releaseCoin(c);G.coinArr.length=0;G.nextCoin=G.dist+200;},
   warp:d=>{G.dist=d;G.nextRow=d+30;G.nextCoin=d+18;G.nextPower=d+60;G.mile=Math.floor(d/500);},
   debugPower:(kind='shield')=>{const m=powerPools[kind].pop()||powerMesh(kind);scene.add(m);
@@ -2610,7 +2758,7 @@ window.__game={state:()=>({mode:G.mode,dist:Math.floor(G.dist),coins:G.coins,lan
   debugCoin:()=>{const m=obtainCoin();m.position.set(LANES[G.lane],0.9,G.dist+7);
     const c=coinEntryPool.pop()||{};c.lane=G.lane;c.z=G.dist+7;c.y=0.9;c.mesh=m;c.taken=false;
     G.coinArr.push(c);},
-  debugLeaveGround:()=>{G.y=0.35;G.vy=-1;}, /* 模拟离地测土狼 */
+  debugLeaveGround:()=>{G.y=0.35;G.vy=-1;},debugLaugh:()=>{G.laugh=CONFIG.laughMax;return activateLaugh();},debugBeast:v=>{G.beast=v;},debugCoins:v=>{G.coins=v;},debugGate:()=>{spawnChoiceGate(G.dist+8);},debugSnack:()=>{G.snacks=[1,1,1,0];}, /* 模拟离地测土狼 */
   debugObs:(type='barrier',ahead=9)=>{const m=obtainObs(type);
     m.position.set(LANES[G.lane],0,G.dist+ahead+(type==='train'?6:0));
     const o=obsEntryPool.pop()||{};o.type=type;o.lane=G.lane;o.z=G.dist+ahead+(type==='train'?6:0);o.mesh=m;
