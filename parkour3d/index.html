@@ -73,14 +73,14 @@ button:active{transform:scale(.94)}#startBtn:active{transform:translateX(-50%) s
 <div class="overBtns"><button id="again">再冲一次</button><button id="copy">复制晒成绩</button><button id="shareImg">保存成绩图</button></div></div>
 <div id="errBox" style="display:none;position:fixed;inset:auto 20px 140px 20px;z-index:20;background:rgba(24,10,44,.95);border:2px solid #ffd23e;border-radius:18px;color:#fff;padding:18px;text-align:center;font-weight:800">
 游戏加载出了点问题<br><button onclick="location.reload()" style="margin-top:12px;background:#c81e2e;color:#fff;border:2px solid #ffd23e;border-radius:999px;padding:10px 26px;font-size:16px;font-weight:900">重新加载</button></div>
-<script src="data-rogue_b64-1.js?v=20270101fix22"></script>
-<script src="data-frog_b64-1.js?v=20270101fix22"></script>
-<script src="data-frog_b64-2.js?v=20270101fix22"></script>
-<script src="data-frog_b64-3.js?v=20270101fix22"></script>
-<script src="data-bear_b64-1.js?v=20270101fix22"></script>
-<script src="data-dog_b64-1.js?v=20270101fix22"></script>
-<script src="data-dog_b64-2.js?v=20270101fix22"></script>
-<script src="data-little_b64-1.js?v=20270101fix22"></script>
+<script src="data-rogue_b64-1.js?v=20270101fix23"></script>
+<script src="data-frog_b64-1.js?v=20270101fix23"></script>
+<script src="data-frog_b64-2.js?v=20270101fix23"></script>
+<script src="data-frog_b64-3.js?v=20270101fix23"></script>
+<script src="data-bear_b64-1.js?v=20270101fix23"></script>
+<script src="data-dog_b64-1.js?v=20270101fix23"></script>
+<script src="data-dog_b64-2.js?v=20270101fix23"></script>
+<script src="data-little_b64-1.js?v=20270101fix23"></script>
 <script>
 window.__gameBooted=false;
 window.addEventListener('error',function(){if(!window.__gameBooted)document.getElementById('errBox').style.display='block';});
@@ -1179,6 +1179,12 @@ const hero=new THREE.Group();hero.add(frog);scene.add(hero);
 const contactShadow=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.7),
   new THREE.MeshBasicMaterial({map:poolTex,color:0x000000,transparent:true,opacity:0.62,depthWrite:false}));
 contactShadow.rotation.x=-Math.PI/2;contactShadow.scale.set(1.25,1.25,1);scene.add(contactShadow);
+/* fix23 高速风线:两侧3D细长条池,速度越快越密越亮,冲刺带最强;低档关 */
+const streakN=36,streaks=new THREE.InstancedMesh(new THREE.BoxGeometry(0.06,0.06,2.2),
+  new THREE.MeshBasicMaterial({color:0xffe9c8,transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false}),streakN);
+streaks.frustumCulled=false;scene.add(streaks);
+const streakData=[];for(let i=0;i<streakN;i++)streakData.push({x:(Math.random()<0.5?-1:1)*(2.6+Math.random()*3.4),y:0.5+Math.random()*3.6,z:Math.random()*46,s:0.7+Math.random()*0.9});
+const streakM=new THREE.Matrix4(),streakQ=new THREE.Quaternion(),streakV=new THREE.Vector3(),streakS=new THREE.Vector3();
 /* 换道落点光圈 */
 const laneRing=new THREE.Mesh(new THREE.RingGeometry(0.55,0.72,36),
   new THREE.MeshBasicMaterial({color:0xffd23e,transparent:true,opacity:0,side:THREE.DoubleSide,depthWrite:false}));
@@ -2290,8 +2296,12 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   ringT+=dt;laneRing.position.set(LANES[G.lane],G.ground+0.04,dz);
   laneRing.material.opacity=ringT<0.45?0.85*(1-ringT/0.45):0;
   {const rs=1+Math.min(ringT,0.45)*0.9;laneRing.scale.set(rs,rs,1);}
-  const cs=Math.max(0.45,1-G.y*0.16);contactShadow.scale.set(cs*(1+G.slideBlend*0.25),cs*(1+G.slideBlend*0.9),1);
-  contactShadow.material.opacity=0.62*cs;
+  /* fix23 接地感:影子按离地高度(非绝对y,修车顶影子过淡)缩放变淡,落地瞬间扩散脉冲 */
+  const hAbove=Math.max(0,G.y-G.ground);
+  const cs=Math.max(0.42,Math.min(1,1-hAbove*0.18));
+  const landPulse=1+Math.min(1,G.landed)*0.38;
+  contactShadow.scale.set(cs*landPulse*(1+G.slideBlend*0.25),cs*landPulse*(1+G.slideBlend*0.9),1);
+  contactShadow.material.opacity=Math.min(0.78,0.66*cs+Math.min(1,G.landed)*0.14);
   {const A=assetAnim[skin];if(A){A.mixer.update(dt);
     const st=G.mode==='over'?'death':G.mode!=='run'?'idle':G.slide>0?'slide':G.y>G.ground+0.05?'jump':'run';
     playAssetClip(skin,st,st==='run'?Math.max(0.7,Math.min(1.8,G.speed/11)):1);}}
@@ -2468,10 +2478,20 @@ window.__gameBooted=true;const _eb=document.getElementById('errBox');if(_eb)_eb.
   G.shake=Math.max(0,G.shake-dt*1.6);
   const shx=(Math.random()-0.5)*G.shake*0.5,shy=(Math.random()-0.5)*G.shake*0.5;
   G.landDip=Math.max(0,G.landDip-dt*0.5);
-  camera.position.set(G.x*0.42+G.slideBlend*1.15+shx,(G.mode==='ready'?3.1:4.12)+G.y*0.18+Math.max(0,G.y-1.6)*0.38-G.landDip-G.slideBlend*0.55+shy, /* fix17 飞跃高空镜头多跟,角色不出框 */dz-(G.mode==='ready'?6.2:8.25)+G.slideBlend*0.65); /* 开始页奶蛙放大站C位 */
+  const speedPull=run?Math.min(0.95,Math.max(0,G.speed-15)*0.055):0; /* fix23 高速镜头微拉远,速度感+提前读障碍 */
+  camera.position.set(G.x*0.42+G.slideBlend*1.15+shx,(G.mode==='ready'?3.1:4.12+speedPull*0.35)+G.y*0.18+Math.max(0,G.y-1.6)*0.38-G.landDip-G.slideBlend*0.55+shy, /* fix17 飞跃高空镜头多跟,角色不出框 */dz-(G.mode==='ready'?6.2:8.25+speedPull)+G.slideBlend*0.65); /* 开始页奶蛙放大站C位 */
   camera.lookAt(G.x*0.65+G.slideBlend*0.35,1.82+G.y*0.3+Math.max(0,G.y-1.6)*0.3-G.slideBlend*0.46,dz+12); /* 滑铲镜头侧移露脚 */
   const targetFov=58+(run?Math.min(7,Math.max(0,G.speed-13)*0.45):0);
   if(Math.abs(camera.fov-targetFov)>0.05){camera.fov+=(targetFov-camera.fov)*dt*3;camera.updateProjectionMatrix();}
+  /* fix23 风线:18速起显,冲刺带最强,向后飞掠回收到前方;低档关保帧率 */
+  {const want=run?Math.min(quality===0?0.42:0.72,Math.max(0,(G.speed-14)*0.04)+(G.dash?0.30:0)):0; /* 实例化仅1 draw call,低档也保留但压低不透明度 */
+   streaks.material.opacity+=(want-streaks.material.opacity)*Math.min(1,dt*5);
+   streaks.visible=streaks.material.opacity>0.02;
+   if(streaks.visible){for(let i=0;i<streakN;i++){const s=streakData[i];
+     s.z-=(G.speed*1.7+6)*dt;if(s.z<-6){s.z+=46;s.x=(Math.random()<0.5?-1:1)*(2.6+Math.random()*3.4);s.y=0.5+Math.random()*3.6;}
+     streakV.set(G.x*0.5+s.x,s.y,dz+s.z);streakS.set(1,1,s.s*(0.8+G.speed*0.035));
+     streakM.compose(streakV,streakQ,streakS);streaks.setMatrixAt(i,streakM);}
+    streaks.instanceMatrix.needsUpdate=true;}}
   sky.position.set(camera.position.x,0,dz+10);
   const shZ=Math.round(dz*2)/2;moon.position.set(G.x-14,28,shZ-8);moon.target.position.set(G.x,0,shZ+16);
   warm.position.set(G.x+3.5,6.5,dz+7);rim.position.set(G.x-2.5,4.5,dz-5);
@@ -2579,7 +2599,9 @@ window.__game={state:()=>({mode:G.mode,dist:Math.floor(G.dist),coins:G.coins,lan
     dogLoaded:!!assetWraps.dog,littleLoaded:!!assetWraps.little,loadDone,
     signNear:G.obs.filter(o=>o.sign&&o.sign.visible&&(o.z-G.dist)<=3.5).length,
     signFar:G.obs.filter(o=>o.sign&&o.sign.visible&&(o.z-G.dist)>3.5).length,
-    quad:skin==='dog',riggedSkins:Object.keys(assetAnim),assetClip:assetAnim[skin]?assetAnim[skin].cur:''}),
+    quad:skin==='dog',riggedSkins:Object.keys(assetAnim),assetClip:assetAnim[skin]?assetAnim[skin].cur:'',
+    shadowScale:+contactShadow.scale.x.toFixed(2),shadowOpacity:+contactShadow.material.opacity.toFixed(2),
+    streakOpacity:+streaks.material.opacity.toFixed(2),streakVisible:streaks.visible,camFov:+camera.fov.toFixed(1)}),
   act,start,reset,setPaused,setSkin,loadSkin:(k,b64,h)=>{if(!SKINS[k])SKINS[k]={name:k,price:0,desc:'绑骨皮肤'};loadAsset(b64,k,h||2.08);},setQuality:q=>{quality=q;applyQuality();},clearObs:()=>{for(const o of G.obs)releaseObs(o);G.obs.length=0;},clearCoins:()=>{for(const c of G.coinArr)releaseCoin(c);G.coinArr.length=0;G.nextCoin=G.dist+200;},
   warp:d=>{G.dist=d;G.nextRow=d+30;G.nextCoin=d+18;G.nextPower=d+60;G.mile=Math.floor(d/500);},
   debugPower:(kind='shield')=>{const m=powerPools[kind].pop()||powerMesh(kind);scene.add(m);
