@@ -1,5 +1,5 @@
 (function () {
-  const KB = window.KB, FILES = window.FILES || [];
+  const KB = window.KB;
   const REAL = window.REAL || [];
   const REALQ = [];
   REAL.forEach(s => s.qs.forEach(q => REALQ.push(Object.assign({ w: q.w || 1 }, q))));
@@ -807,19 +807,6 @@
       }).join('')}`;
   }
 
-  /* ---------- 资料库 ---------- */
-  function viewFiles() {
-    const groups = {};
-    FILES.forEach(f => { (groups[f.g] = groups[f.g] || []).push(f); });
-    const keys = Object.keys(groups).sort();
-    return `<div class="crumb"><a href="#/">首页</a><span>/</span>资料库</div>
-      <h1>资料清单</h1>
-      <div class="sub">共 ${FILES.length} 份资料（视频已排除）。</div>
-      <div class="sub" style="margin-top:6px">手机上背知识点请用左侧「讲义精背」。</div>
-      ${keys.map(k => `<div class="group"><h3>📁 ${esc(k === '.' ? '根目录' : k)}</h3>
-        ${groups[k].map(f => f.u ? `<a class="file" href="${f.u}" target="_blank" rel="noopener"><span class="e">${esc(f.e)}</span><span class="n" title="${esc(f.n)}">${esc(f.n)}</span></a>` : `<span class="file"><span class="e">${esc(f.e)}</span><span class="n" title="${esc(f.n)}">${esc(f.n)}</span></span>`).join('')}
-      </div>`).join('')}`;
-  }
 
   /* ---------- 进度导出 / 导入 ---------- */
   function exportData() {
@@ -906,7 +893,6 @@
     else if (view === 'book') html = viewBook(p);
     else if (view === 'wrong') html = viewWrong();
     else if (view === 'fav') html = viewFav();
-    else if (view === 'files') html = viewFiles();
     else html = viewHome();
     main.innerHTML = html;
     markNav(view === 'ch' ? 'ch/' + seg[1] : view);
