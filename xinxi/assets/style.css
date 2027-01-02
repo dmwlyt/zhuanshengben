@@ -298,7 +298,7 @@ textarea.inp{min-height:84px;resize:vertical}
   .fm-calc{font-size:12.5px}
 }
 
-/* 数据表格（90 分路线） */
+/* 数据表格（高分路线） */
 .tb{width:100%;border-collapse:collapse;margin-top:10px;font-size:14px;min-width:520px}
 .tb th,.tb td{border-bottom:1px solid #eef1f6;padding:8px 10px;text-align:left;white-space:nowrap}
 .tb th{color:#5b6478;font-weight:600;background:#f7f9fc}

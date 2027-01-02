@@ -105,7 +105,7 @@
 
     return `<div class="hero">
       <h1>江西专升本 · 信息技术</h1>
-      <p>按 2026 考纲九章整理：考点速览 + 讲义精背 ${BOOK.reduce((a, c) => a + c.secs.reduce((x, s) => x + s.items.length, 0), 0)} 条 + ${QB.length} 道题（章节测试卷 + 千题库 + 2021—2025 真题），自动记错题，刷过的题不再重复出。</p>
+      <p>按 2026 考纲九章整理：考点速览 + 讲义精背 ${BOOK.reduce((a, c) => a + c.secs.reduce((x, s) => x + s.items.length, 0), 0)} 条 + ${QB.length} 道题（章节测试卷 + 专项题库 + 2021—2025 真题），自动记错题，刷过的题不再重复出。</p>
       <div class="hero-actions">
         <button class="btn" data-act="quick20">接着刷没做过的（还剩 ${todoN}）</button>
         <button class="btn ghost" data-act="go" data-href="#/exam">2026 真题模拟</button>
@@ -123,7 +123,7 @@
         <li>直接点上面「接着刷没做过的」，系统只出没刷过的题，刷完一道就少一道，不会重复劳动。</li>
         <li>刷题顺序按真题分值走：计算机基础 33 分 → Office（Word 12 + Excel 12 + PPT 7）→ 操作系统 13 分 → 网络 8 分 → 多媒体 5 分 → 信息安全 3 分 → 新一代 7 分。</li>
         <li>每章固定三步：先看「考点速览」记结论 → 用「讲义精背」把这一章的问答题过一遍 → 点「刷本章」，只会出这一章还没做过的题。</li>
-        <li>考前用「历年真题」做模考：2021—2023 不限时逐题练，2024、2025 两套限时 90 分钟整卷模考，做到 90 分以上再上考场。</li>
+        <li>考前用「历年真题」做模考：2021—2023 不限时逐题练，2024、2025 两套限时 90 分钟整卷模考，做到稳定高分再上考场。</li>
       </ol>
       <div class="row" style="margin-top:12px;flex-wrap:wrap">
         <button class="btn line sm" data-act="exportData">导出进度</button>
@@ -139,7 +139,7 @@
       <div class="ch-card">
         <div class="ch-top"><div style="display:flex;gap:10px">
           <div class="ch-no">▦</div>
-          <div><div class="ch-name">讲义精背</div><div class="ch-sub">全程班讲义 · 九章 ${BOOK.reduce((a, c) => a + c.secs.reduce((x, s) => x + s.items.length, 0), 0)} 条问答</div></div>
+          <div><div class="ch-name">讲义精背</div><div class="ch-sub">九章讲义 · ${BOOK.reduce((a, c) => a + c.secs.reduce((x, s) => x + s.items.length, 0), 0)} 条问答</div></div>
         </div></div>
         <div class="ch-meta"><span>先回忆再点开，适合背知识点</span></div>
         <div class="ch-acts"><a class="btn line sm" href="#/book">进去背</a></div>
@@ -147,7 +147,7 @@
       <div class="ch-card">
         <div class="ch-top"><div style="display:flex;gap:10px">
           <div class="ch-no">◆</div>
-          <div><div class="ch-name">千题特训</div><div class="ch-sub">《H学长千题》全库 ${ybList().length} 题 · 还剩 ${freshCount(ybList())} 题没刷</div></div>
+          <div><div class="ch-name">专项特训</div><div class="ch-sub">专项练习全库 ${ybList().length} 题 · 还剩 ${freshCount(ybList())} 题没刷</div></div>
         </div></div>
         <div class="ch-meta"><span>单选细节题为主，只出没做过的</span></div>
         <div class="ch-acts"><a class="btn line sm" href="#/yb">进去刷</a></div>
@@ -155,7 +155,7 @@
       <div class="ch-card">
         <div class="ch-top"><div style="display:flex;gap:10px">
           <div class="ch-no">▤</div>
-          <div><div class="ch-name">章节考试</div><div class="ch-sub">H学长章节测试 7 套 · 交卷出分 + 错题解析</div></div>
+          <div><div class="ch-name">章节考试</div><div class="ch-sub">章节测试 7 套 · 交卷出分 + 错题解析</div></div>
         </div></div>
         <div class="ch-meta"><span>每章独立成卷，按原卷分值计时，错题自动进错题本</span></div>
         <div class="ch-acts"><a class="btn brand sm" href="#/papers">去考试</a></div>
@@ -188,7 +188,7 @@
     const tabs = `<div class="tabs">
       <a class="tab ${chTab === 'tips' ? 'on' : ''}" href="#/ch/${id}" data-tab="tips">考点速览</a>
       <a class="tab ${chTab === 'outline' ? 'on' : ''}" href="#/ch/${id}" data-tab="outline">考纲要求</a>
-      <a class="tab ${chTab === 'text' ? 'on' : ''}" href="#/ch/${id}" data-tab="text">讲义原文</a>
+      <a class="tab ${chTab === 'text' ? 'on' : ''}" href="#/ch/${id}" data-tab="text">考点讲义</a>
     </div>`;
 
     let body = '';
@@ -813,11 +813,11 @@
     FILES.forEach(f => { (groups[f.g] = groups[f.g] || []).push(f); });
     const keys = Object.keys(groups).sort();
     return `<div class="crumb"><a href="#/">首页</a><span>/</span>资料库</div>
-      <h1>原始讲义与题目</h1>
-      <div class="sub">共 ${FILES.length} 个文件（视频已排除）。点击用系统默认程序打开。</div>
-      <div class="sub" style="margin-top:6px">这些是电脑本地路径，手机上是点不开的；手机上背知识点请用左侧「讲义精背」。</div>
+      <h1>资料清单</h1>
+      <div class="sub">共 ${FILES.length} 份资料（视频已排除）。</div>
+      <div class="sub" style="margin-top:6px">手机上背知识点请用左侧「讲义精背」。</div>
       ${keys.map(k => `<div class="group"><h3>📁 ${esc(k === '.' ? '根目录' : k)}</h3>
-        ${groups[k].map(f => `<a class="file" href="${f.u}" target="_blank" rel="noopener"><span class="e">${esc(f.e)}</span><span class="n" title="${esc(f.n)}">${esc(f.n)}</span></a>`).join('')}
+        ${groups[k].map(f => f.u ? `<a class="file" href="${f.u}" target="_blank" rel="noopener"><span class="e">${esc(f.e)}</span><span class="n" title="${esc(f.n)}">${esc(f.n)}</span></a>` : `<span class="file"><span class="e">${esc(f.e)}</span><span class="n" title="${esc(f.n)}">${esc(f.n)}</span></span>`).join('')}
       </div>`).join('')}`;
   }
 
@@ -936,7 +936,7 @@
       </div>`).join("");
     return `<div class="crumb"><a href="#/">首页</a><span>/</span>讲义精背</div>
       <h1>讲义精背</h1>
-      <div class="sub">《江西计算机全程班》${ch.pages} 全部考点，拆成「问题 + 答案」卡片：先自己回忆，再点开对照。全书 ${BOOK.length} 章共 ${total} 条。</div>
+      <div class="sub">本章全部考点，拆成「问题 + 答案」卡片：先自己回忆，再点开对照。共 ${BOOK.length} 章 ${total} 条。</div>
       <div class="bk-tabs">${tabs}</div>
       <div class="row" style="margin:14px 0 4px">
         <button class="btn brand sm" data-act="bkAll" data-v="1">全部展开</button>
@@ -946,13 +946,13 @@
       ${body}`;
   }
 
-  /* ---------- 千题库 ---------- */
+  /* ---------- 专项练习 ---------- */
   const ybList = () => QB.filter(q => q.set === 'yb');
 
   function viewYb() {
     const list = ybList();
-    if (!list.length) return `<div class="crumb"><a href="#/">首页</a><span>/</span>千题特训</div><h1>千题特训</h1>
-      <div class="empty">千题库还没有导入。</div>`;
+    if (!list.length) return `<div class="crumb"><a href="#/">首页</a><span>/</span>专项特训</div><h1>专项特训</h1>
+      <div class="empty">专项题库还没有导入。</div>`;
     const byCh = CH.map(c => ({ c, n: list.filter(q => q.ch === c.id).length })).filter(x => x.n);
     const tot = { single: 0, multi: 0, judge: 0, blank: 0 };
     list.forEach(q => { tot[q.type] = (tot[q.type] || 0) + 1; });
@@ -963,7 +963,7 @@
       return `<div class="ch-card">
         <div class="ch-top"><div style="display:flex;gap:10px">
           <div class="ch-no">${c.num}</div>
-          <div><div class="ch-name">${esc(c.name)}</div><div class="ch-sub">千题 ${n} 题 · 还剩 ${nodo}</div></div>
+          <div><div class="ch-name">${esc(c.name)}</div><div class="ch-sub">专项练习 ${n} 题 · 还剩 ${nodo}</div></div>
         </div></div>
         <div class="bar"><i style="width:${pct}%"></i></div>
         <div class="ch-meta"><span>已练 ${done} / ${n}</span><span>${pct}%</span></div>
@@ -972,11 +972,11 @@
       </div>`;
     }).join('');
     const ybTodo = freshCount(list);
-    return `<div class="crumb"><a href="#/">首页</a><span>/</span>千题特训</div>
-      <h1>千题特训</h1>
-      <div class="sub">《H学长千题》全库：单选 ${tot.single || 0} 题、多选 ${tot.multi || 0} 题${tot.judge ? '、判断 ' + tot.judge + ' 题' : ''}${tot.blank ? '、填空 ' + tot.blank + ' 题' : ''}，共 ${list.length} 题，其中 ${ybTodo} 题还没做过。</div>
+    return `<div class="crumb"><a href="#/">首页</a><span>/</span>专项特训</div>
+      <h1>专项特训</h1>
+      <div class="sub">专项练习全库：单选 ${tot.single || 0} 题、多选 ${tot.multi || 0} 题${tot.judge ? '、判断 ' + tot.judge + ' 题' : ''}${tot.blank ? '、填空 ' + tot.blank + ' 题' : ''}，共 ${list.length} 题，其中 ${ybTodo} 题还没做过。</div>
       <div class="panel" style="margin-top:16px">
-        <p style="margin-top:0">千题偏"记忆型"细节题，适合二轮刷。默认只出没做过的题，刷完一遍再只刷错题本。</p>
+        <p style="margin-top:0">这套专项练习偏"记忆型"细节题，适合二轮刷。默认只出没做过的题，刷完一遍再只刷错题本。</p>
         <div class="row">
           <button class="btn brand" data-act="ybStart" data-ch="">刷没刷过的 50 题（剩 ${ybTodo}）</button>
           <button class="btn line" data-act="ybStart" data-ch="" data-type="single">只刷单选</button>
@@ -1260,7 +1260,7 @@
         <div class="row" style="flex-wrap:wrap;gap:8px">
           ${['SUM 求和','AVERAGE 平均','MAX/MIN 最值','RANK 排名','COUNT 计数','IF 条件判断','COUNTIF 单条件计数','SUMIF 单条件求和'].map(x=>`<span class="badge">${x}</span>`).join('')}
         </div>
-        <p class="mini" style="margin-bottom:0;margin-top:10px">WPS 文字还明确考<b>邮件合并、自动目录、审阅修订</b>；WPS 演示考<b>动作按钮、排练计时、打包发布</b>。这些在本站“90 分路线”下方的 Office↔WPS 对照表和章节卷里都有对应题。</p>
+        <p class="mini" style="margin-bottom:0;margin-top:10px">WPS 文字还明确考<b>邮件合并、自动目录、审阅修订</b>；WPS 演示考<b>动作按钮、排练计时、打包发布</b>。这些在本站“高分路线”下方的 Office↔WPS 对照表和章节卷里都有对应题。</p>
       </div>
 
       <div class="panel" style="margin-top:12px">
@@ -1280,7 +1280,7 @@
       ${detailHtml}`;
   }
 
-  /* ---------- 90 分路线 ---------- */
+  /* ---------- 高分路线 ---------- */
   function viewPlan() {
     const q26 = QB.filter(q => q.src === '2026真题');
     const t26 = {};
@@ -1299,9 +1299,9 @@
       const cell = t => n[t] ? `${n[t]}×${Math.round(g[t] / n[t])}=${g[t]}` : '—';
       return `<tr><td>${s.year}</td><td>${cell('single')}</td><td>${cell('multi')}</td><td>${cell('judge')}</td><td>${cell('blank')}</td><td>${cell('short')}</td><td>${s.qs.reduce((a, q) => a + (q.w || 1), 0)}</td></tr>`;
     }).join('');
-    return `<div class="crumb"><a href="#/">首页</a><span>/</span>90 分路线</div>
-      <h1>真题规律 + 90 分打法</h1>
-      <div class="sub">已按 <b>2027 官方考试说明</b>更新：下方先是 2027 新考纲变化、新增必背与命题预测，再是 2021—2026 真题逐题规律和 90 分打法。</div>
+    return `<div class="crumb"><a href="#/">首页</a><span>/</span>高分路线</div>
+      <h1>真题规律 + 高分打法</h1>
+      <div class="sub">已按 <b>2027 官方考试说明</b>更新：下方先是 2027 新考纲变化、新增必背与命题预测，再是 2021—2026 真题逐题规律和高分打法。</div>
       ${viewSyllabus2027()}
 
       <div class="panel" style="margin-top:16px;border-left:3px solid var(--brand,#4f46e5)">
@@ -1365,16 +1365,16 @@
       </div>
 
       <div class="panel" style="margin-top:12px">
-        <div class="paper-t">三、90 分怎么拆（按 2025/2026 定型结构：客观 81 + 综合 19）</div>
+        <div class="paper-t">三、高分怎么拆（按 2025/2026 定型结构：客观 81 + 综合 19）</div>
         <div style="overflow-x:auto"><table class="tb">
-          <tr><th>题型</th><th>满分</th><th>目标</th><th>怎么拿</th></tr>
+          <tr><th>题型</th><th>满分</th><th>建议得分</th><th>怎么拿</th></tr>
           <tr><td>单选</td><td>30</td><td>27—30</td><td>全是唯一正确答案的记忆题，错一道就是知识点没背到</td></tr>
           <tr><td>多选</td><td>20</td><td>16—20</td><td>只选有把握的，少选还有 1 分，多选直接归零</td></tr>
           <tr><td>判断</td><td>10</td><td>8—10</td><td>2024 起的新题型，专考「绝对化表述」——出现「只能、唯一、一定」先警惕</td></tr>
           <tr><td>填空</td><td>21</td><td>15—18</td><td>答案唯一：快捷键、术语、数字，靠精背 724 条＋真题原句</td></tr>
           <tr><td>综合</td><td>19</td><td>12—16</td><td>按步骤写，一个步骤一个分点；公式、子网计算必须写出过程</td></tr>
         </table></div>
-        <p class="mini" style="margin-bottom:0">客观题三道大题（单、多、判）共 60 分，是 90 分的地基；填空和综合各丢 5 分以内，就稳在 90。</p>
+        <p class="mini" style="margin-bottom:0">客观题三道大题（单、多、判）共 60 分，是高分的地基；填空和综合尽量少丢分。</p>
       </div>
 
       <div class="panel" style="margin-top:12px">
@@ -1382,8 +1382,8 @@
         <ol style="margin:8px 0 0;padding-left:20px;line-height:2">
           <li><b>第 1—30 天 · 过一遍</b>：九章「讲义精背」每天 25 条，配「刷本章」20 题。目标是把 724 条过完一遍，知道每章考什么。</li>
           <li><b>第 31—55 天 · 摸真题</b>：2021—2023 三套按「逐题练」做，不限时，错题直接进错题本；每套做完回看对应章节精背。</li>
-          <li><b>第 56—80 天 · 打新结构</b>：2024、2025 两套整卷限时 90 分钟模考，重点练判断和综合题；同时「千题特训」每天 50 题补细节。</li>
-          <li><b>第 81—100 天 · 收口</b>：真题二刷（要求 90 分以上）、错题本清零、综合题默写公式（SUM / IF / COUNTIF / 子网计算）。</li>
+          <li><b>第 56—80 天 · 打新结构</b>：2024、2025 两套整卷限时 90 分钟模考，重点练判断和综合题；同时「专项特训」每天 50 题补细节。</li>
+          <li><b>第 81—100 天 · 收口</b>：真题二刷（要求稳定高分）、错题本清零、综合题默写公式（SUM / IF / COUNTIF / 子网计算）。</li>
         </ol>
       </div>
 
@@ -1462,7 +1462,7 @@
       })()}
       <div class="row" style="margin-top:20px">
         <a class="btn brand" href="#/real">拿真题验算</a>
-        <a class="btn line" href="#/plan">看 90 分路线</a>
+        <a class="btn line" href="#/plan">看 高分路线</a>
       </div>`;
   }
 
@@ -1540,7 +1540,7 @@
       startDrill({
         ch: ch, types: ty ? [ty] : [], mode: 'random',
         limit: ch || ty ? 0 : 50, set: 'yb', scope: all ? 'all' : 'new',
-        title: '千题特训' + (ch ? ' · ' + chOf(ch).name : ty ? ' · ' + TN[ty] : '') + (all ? '（含已刷）' : '（没刷过的）')
+        title: '专项特训' + (ch ? ' · ' + chOf(ch).name : ty ? ' · ' + TN[ty] : '') + (all ? '（含已刷）' : '（没刷过的）')
       });
       return;
     }
