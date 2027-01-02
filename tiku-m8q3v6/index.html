@@ -112,8 +112,6 @@ button,.opt,.chip,.nav-item,.kp-card,.subject-card,.list-item,.star,.theme-dot,.
 .bs-title{font-size:19px;font-weight:800;color:#fff;margin-bottom:8px;letter-spacing:.5px}
 .bs-tip{font-size:12.5px;color:rgba(255,255,255,.74)}
 
-/* 公告卡 */
-.notice-card{background:var(--primary-soft);border:1px solid rgba(var(--primary-rgb),.22);
   border-radius:14px;padding:13px 14px;margin-bottom:12px}
 .notice-title{font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;
   display:flex;align-items:center;gap:6px}
@@ -1028,6 +1026,10 @@ function getPracticeList(){
   if(state._listKey === key && state._listCache) return state._listCache;
   let list = buildFilteredList();
   /* 兜底：组合筛选结果为空时，清除不兼容的专题筛选后重试一次，避免卡在空页面 */
+  if(list.length === 0 && (state.typeFilter!=='all' || state.paperYear)){
+    state.typeFilter = 'all'; state.paperYear = null;
+    list = buildFilteredList();
+  }
   if(list.length === 0 && state.topicFilter){
     state.topicFilter = null;
     list = buildFilteredList();
@@ -1536,18 +1538,6 @@ function renderMe(){
   const fav = Object.keys(state.favorites).length;
   const rate = done ? Math.round(correct/done*100) : 0;
 
-  // 公告
-  view.appendChild(el('div',{class:'notice-card'},
-    el('div',{class:'notice-title'}, el('span',{html:ICONS.notice}), '使用公告'),
-    el('div',{class:'notice-body'},
-      '本题库免费供江西专升本同学使用。',
-      el('br',{}),
-      '使用中如发现题目错误或答案有误，请以官方教材与真题为准。',
-      el('br',{}),
-      el('span',{style:{fontSize:'12px',color:'var(--text-2)'}},'题库内容仅供个人学习交流，请勿整体搬运或二次传播。')
-    )
-  ));
-
   const stats = el('div',{class:'stats-grid'});
   [['总题数',total],['已做',done],['正确率',rate+'%'],['答对',correct],['错题',wrong],['收藏',fav]].forEach(([l,v])=>{
     stats.appendChild(el('div',{class:'stat'}, el('div',{class:'v'}, String(v)), el('div',{class:'l'}, l)));
@@ -1649,7 +1639,7 @@ function renderMe(){
     '江西专升本题库',
     el('div',{style:{fontSize:'11px',color:'var(--text-2)',marginTop:'3px'}},
       '题库内容仅供个人学习交流。' +
-      ' · 版本 v20270102')
+      ' · 版本 v20270102b')
   ));
 }
 
@@ -1740,6 +1730,7 @@ function renderAll(){
       id:t, name:t, count: getSubjectQuestions().filter(q=>q.topic===t).length})));
     renderChips('#topicChips', topicItems, state.topicFilter || '__all__', id=>{
       state.topicFilter = id==='__all__' ? null : id;
+      state.typeFilter = 'all'; state.paperYear = null;
       state._listKey = null;
       state.index = firstUnansweredIndex(getPracticeList()); save(); renderAll();
     });
@@ -1769,6 +1760,41 @@ async function boot(){
   if(window.__gatePromise) await window.__gatePromise;
   try{
     DATA = await _d(_RAW);
+
+  /* 专题归并：同名/近义专题合并，无专题题目按科目归类，避免重复专题与空专题 */
+  (function normalizeTopics(){
+    const SYN = {'倒装':'倒装句','强调句型':'强调句','并列连词':'连词',
+      '时态':'时态与语态','被动语态':'时态与语态','动词的时态语态':'时态与语态',
+      '语法综合练习一':'语法综合练习','语法综合练习二':'语法综合练习',
+      '语法综合练习三':'语法综合练习','语法综合练习四':'语法综合练习',
+      '语法综合练习五':'语法综合练习'};
+    const compRules = [
+      [/PowerPoint|幻灯片|演示文稿/i,'办公软件·PowerPoint'],
+      [/Excel|工作表|单元格|电子表格/i,'办公软件·Excel'],
+      [/\bWord\b|文字处理|文档编辑/i,'办公软件·Word'],
+      [/人工智能|大数据|云计算|物联网|区块链|生成式|具身智能|智能体/i,'新一代信息技术'],
+      [/信息安全|计算机病毒|防火墙|加密|黑客|木马/i,'信息安全'],
+      [/因特网|Internet|局域网|广域网|路由器|交换机|域名|浏览器|电子邮件|TCP|IP地址|网络协议|万维网|WWW/i,'计算机网络'],
+      [/多媒体|音频|视频|图像处理|像素|采样频率/i,'多媒体技术'],
+      [/Windows|操作系统|文件夹|文件管理|任务栏|桌面图标|回收站/i,'操作系统'],
+    ];
+    DATA.questions.forEach(q=>{
+      let t = q.topic || '';
+      t = t.replace(/^语法2000·/,'');
+      if(SYN[t]) t = SYN[t];
+      if(!t){
+        if(q.subject==='计算机'){
+          const txt = String(q.stem||'') + ' ' + JSON.stringify(q.options||{});
+          t = '计算机基础';
+          for(const [re,name] of compRules){ if(re.test(txt)){ t=name; break; } }
+        } else if(q.subject==='政治') t = '综合训练';
+        else if(q.subject==='英语') t = '词汇与结构';
+        else t = '综合训练';
+      }
+      q.topic = t;
+    });
+    window.__normTopic = t => { if(!t) return t; t=String(t).replace(/^语法2000·/,''); return SYN[t]||t; };
+  })();
   }catch(err){
     document.body.innerHTML = '<div style="padding:40px 20px;text-align:center;font-size:14px;color:#c0392b">题库加载失败，请检查网络后刷新重试</div>';
     return;
@@ -1776,6 +1802,7 @@ async function boot(){
   try{
     syncLoadSession();
     load();
+    if(state.topicFilter && window.__normTopic) state.topicFilter = window.__normTopic(state.topicFilter);
     applyTheme(state.theme);
     applyBg();
     renderAll();
