@@ -1,5 +1,5 @@
-// PWA shell cache v20270102c — network-first: online always fresh, cache only as offline fallback
-const CACHE = 'pwa-tiku-m8q3v6-v20270102c';
+// PWA shell cache v20270102e — network-first: online always fresh, cache only as offline fallback
+const CACHE = 'pwa-tiku-m8q3v6-v20270102e';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-maskable.svg'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

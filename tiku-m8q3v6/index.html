@@ -475,6 +475,24 @@ body{font-variant-numeric:tabular-nums}
   .opt-box{font-size:15.5px}
   .actions .btn{min-width:0;padding:11px 6px}
 }
+
+/* 背诵转盘 */
+.wheel-wrap{text-align:center;padding:6px 0 2px}
+.wheel-disc{width:190px;height:190px;margin:14px auto 6px;border-radius:50%;position:relative;
+  background:conic-gradient(#e8762c 0 25%,#0ea5a0 25% 50%,#2563eb 50% 75%,#7c3aed 75% 100%);
+  border:8px solid var(--surface);box-shadow:0 8px 24px rgba(0,0,0,.18);transition:transform 2.2s cubic-bezier(.12,.8,.08,1)}
+.wheel-disc .hub{position:absolute;inset:31%;border-radius:50%;background:var(--surface);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px;color:var(--text);
+  box-shadow:inset 0 0 0 2px var(--border)}
+.wheel-disc .seg{position:absolute;font-size:14px;font-weight:700;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.wheel-pointer{width:0;height:0;margin:0 auto -8px;border-left:11px solid transparent;border-right:11px solid transparent;
+  border-top:18px solid var(--danger);position:relative;z-index:2}
+.wheel-card{text-align:left;margin-top:14px}
+.wheel-ans{margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--success-soft);line-height:1.7}
+.wheel-ans .wa-t{font-weight:800;color:var(--success);margin-bottom:4px}
+.wheel-btns{display:flex;gap:10px;margin-top:14px}
+.wheel-btns .btn{flex:1;padding:13px 0;font-size:15px}
+.wheel-meta{font-size:12px;color:var(--text-2);margin-top:8px}
 </style>
 </head>
 <body>
@@ -680,6 +698,7 @@ let state = {
   kpTopic: null,             // 正在查看的知识点标题
   progress: {},              // qid -> {selected, correct, revealed, hintShown, ts, text}
   favorites: {},
+  wheelSubject: '全部', wheelQid: null, wheelRevealed: false, wheelDrawn: {}, wheelDeg: 0,
 };
 
 const SUBJECTS = ['政治', '数学', '英语', '计算机'];
@@ -1071,6 +1090,7 @@ function renderChips(containerId, items, activeId, onClick, opts={}){
 const ICONS = {
   learn:  '<svg viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>',
   practice:'<svg viewBox="0 0 24 24"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>',
+  wheel:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21"/></svg>',
   wrongs: '<svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>',
   me:     '<svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>',
   notice: '<svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>',
@@ -1082,6 +1102,7 @@ function renderNav(){
   const items = [
     {id:'learn', icon:ICONS.learn, name:'知识点'},
     {id:'practice', icon:ICONS.practice, name:'刷题'},
+    {id:'wheel', icon:ICONS.wheel, name:'转盘'},
     {id:'wrongs', icon:ICONS.wrongs, name:'错题本', dot: getWrongCount() > 0},
     {id:'me', icon:ICONS.me, name:'我的'},
   ];
@@ -1639,8 +1660,93 @@ function renderMe(){
     '江西专升本题库',
     el('div',{style:{fontSize:'11px',color:'var(--text-2)',marginTop:'3px'}},
       '题库内容仅供个人学习交流。' +
-      ' · 版本 v20270102c')
+      ' · 版本 v20270102e')
   ));
+}
+
+
+// ============ 渲染：背诵转盘（同政治站玩法：随机抽一条、不重复、默认只看得分点） ============
+function wheelPool(){
+  return DATA.questions.filter(q => state.wheelSubject === '全部' || q.subject === state.wheelSubject);
+}
+function wheelDraw(){
+  const pool = wheelPool();
+  let rest = pool.filter(q => !state.wheelDrawn[q.id]);
+  if(rest.length === 0){ state.wheelDrawn = {}; rest = pool; toast('这一轮抽完啦，已自动重置再抽一轮'); }
+  const q = rest[Math.floor(Math.random() * rest.length)];
+  state.wheelDrawn[q.id] = 1;
+  state.wheelQid = q.id;
+  state.wheelRevealed = false;
+  state.wheelDeg += 1440 + Math.floor(Math.random() * 360);
+  renderAll();
+  const disc = document.querySelector('.wheel-disc');
+  if(disc){ disc.style.transform = 'rotate(' + state.wheelDeg + 'deg)'; }
+}
+function renderWheel(){
+  const view = $('#view');
+  view.innerHTML = '';
+  view.appendChild(el('div',{class:'chips-label'},'科目'));
+  const subjects = [{id:'全部', name:'全部', count: DATA.questions.length}]
+    .concat(SUBJECTS.map(s2 => ({id:s2, name:s2, count: DATA.questions.filter(q=>q.subject===s2).length})));
+  view.appendChild(el('nav',{class:'chips', id:'wheelChips'}));
+  renderChips('#wheelChips', subjects, state.wheelSubject, id=>{
+    state.wheelSubject = id; state.wheelQid = null; state.wheelRevealed = false; renderAll();
+  });
+  const pool = wheelPool();
+  const drawn = pool.filter(q => state.wheelDrawn[q.id]).length;
+  const segPos = [['政治',{top:'13%',left:'50%',transform:'translateX(-50%)'}],
+                  ['计算机',{top:'50%',right:'4%',transform:'translateY(-50%)'}],
+                  ['英语',{bottom:'13%',left:'50%',transform:'translateX(-50%)'}],
+                  ['数学',{top:'50%',left:'6%',transform:'translateY(-50%)'}]];
+  const disc = el('div',{class:'wheel-disc', style:{transform:'rotate(' + state.wheelDeg + 'deg)'}},
+    ...segPos.map(([t,st]) => el('span',{class:'seg', style:st}, t)),
+    el('div',{class:'hub'}, '转盘'));
+  view.appendChild(el('div',{class:'wheel-wrap'},
+    el('div',{class:'wheel-pointer'}),
+    disc,
+    el('div',{class:'wheel-meta'}, '随机抽一条 · 不重复 · 本轮已抽 ' + drawn + ' / ' + pool.length),
+    el('button',{class:'btn primary', style:{marginTop:'12px',padding:'13px 44px',fontSize:'16px'},
+      onclick: wheelDraw}, state.wheelQid ? '再转一次' : '开始转盘')
+  ));
+  const q = DATA.questions.find(x => x.id === state.wheelQid);
+  if(!q){
+    view.appendChild(el('div',{class:'empty'},'选好科目，点「开始转盘」随机抽一条背诵'));
+    return;
+  }
+  const card = el('div',{class:'card wheel-card'});
+  card.appendChild(el('div',{class:'meta'},
+    el('div',{}, el('span',{class:'topic-tag'}, q.subject), q.topic ? el('span',{class:'topic-tag'}, q.topic) : null),
+    el('span',{class:'qtype ' + q.type}, TYPE_LABEL[q.type] || q.type)));
+  card.appendChild(el('div',{class:'stem'}, q.stem));
+  const wOpts = (q.options && Object.keys(q.options).length) ? q.options
+    : (q.type==='tf' ? {A:'正确', B:'错误'} : null);
+  if(wOpts){
+    const opts = el('div',{class:'opts'});
+    Object.keys(wOpts).sort().forEach(k=>{
+      const right = state.wheelRevealed && normAns(q.answer).includes(k);
+      opts.appendChild(el('div',{class:'opt' + (right ? ' correct' : '')},
+        el('span',{class:'k'}, k), el('div',{class:'opt-box'}, wOpts[k])));
+    });
+    card.appendChild(opts);
+  }
+  if(state.wheelRevealed){
+    card.appendChild(el('div',{class:'wheel-ans'},
+      el('div',{class:'wa-t'}, '得分点 · 答案：' + (q.answer || '见解析')),
+      q.analysis ? el('div',{}, q.analysis) : null));
+    card.appendChild(el('div',{class:'wheel-btns'},
+      el('button',{class:'btn', onclick:()=>{
+        state.progress[q.id] = Object.assign({}, state.progress[q.id], {correct:false, revealed:true, ts:Date.now()});
+        save(); toast('已记入错题本'); wheelDraw();
+      }},'没记住'),
+      el('button',{class:'btn primary', onclick:()=>{
+        state.progress[q.id] = Object.assign({}, state.progress[q.id], {correct:true, revealed:true, ts:Date.now()});
+        save(); wheelDraw();
+      }},'记住了，下一条')));
+  } else {
+    card.appendChild(el('button',{class:'btn primary', style:{width:'100%',marginTop:'14px',padding:'13px 0',fontSize:'15px'},
+      onclick:()=>{ state.wheelRevealed = true; renderAll(); }},'看得分点'));
+  }
+  view.appendChild(card);
 }
 
 // ============ 渲染主流程 ============
@@ -1655,6 +1761,7 @@ function renderAll(){
   view.innerHTML = '';
 
   if(state.view === 'learn'){ renderLearn(); return; }
+  if(state.view === 'wheel'){ renderWheel(); return; }
   if(state.view === 'me'){ renderMe(); return; }
 
   if(state.view === 'wrongs'){
